@@ -4,3 +4,6 @@ storybook-static/
 coverage/
 *.local
 .DS_Store
+
+# Design-tool chat transcripts stay out of this public repo
+chats/
