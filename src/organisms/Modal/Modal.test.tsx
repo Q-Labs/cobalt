@@ -227,6 +227,52 @@ describe('Modal', () => {
     expect(document.body.style.overflow).toBe('auto')
   })
 
+  it('returns focus to the page when a stacked modal closes after the one that opened it', () => {
+    const Stack = ({ older, newer }: { older: boolean; newer: boolean }) => (
+      <>
+        <button>Opener</button>
+        <Modal open={older} onClose={vi.fn()} title="Older">
+          <button>Inside older</button>
+        </Modal>
+        <Modal open={newer} onClose={vi.fn()} title="Newer">
+          <button>Inside newer</button>
+        </Modal>
+      </>
+    )
+    const { rerender } = render(<Stack older={false} newer={false} />)
+    screen.getByRole('button', { name: 'Opener' }).focus()
+    rerender(<Stack older newer={false} />)
+    expect(screen.getByRole('button', { name: 'Inside older' })).toHaveFocus()
+    rerender(<Stack older newer />)
+    expect(screen.getByRole('button', { name: 'Inside newer' })).toHaveFocus()
+
+    // The older modal closes first: its control, where the newer one would return focus, is gone.
+    rerender(<Stack older={false} newer />)
+    expect(screen.getByRole('button', { name: 'Inside newer' })).toHaveFocus()
+    rerender(<Stack older={false} newer={false} />)
+    expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus()
+  })
+
+  it('returns focus to the page when stacked modals close together', () => {
+    const Stack = ({ older, newer }: { older: boolean; newer: boolean }) => (
+      <>
+        <button>Opener</button>
+        <Modal open={older} onClose={vi.fn()} title="Older">
+          <button>Inside older</button>
+        </Modal>
+        <Modal open={newer} onClose={vi.fn()} title="Newer">
+          <button>Inside newer</button>
+        </Modal>
+      </>
+    )
+    const { rerender } = render(<Stack older={false} newer={false} />)
+    screen.getByRole('button', { name: 'Opener' }).focus()
+    rerender(<Stack older newer={false} />)
+    rerender(<Stack older newer />)
+    rerender(<Stack older={false} newer={false} />)
+    expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus()
+  })
+
   it('keeps the top dialog usable when two open in the same render', () => {
     const { rerender } = render(
       <>
