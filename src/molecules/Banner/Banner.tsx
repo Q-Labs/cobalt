@@ -20,6 +20,9 @@ const icons: Record<BannerTone, StrokeIconName> = {
   unknown: 'helpCircle',
 }
 
+/** Danger interrupts (`alert`); everything else waits politely (`status`), as Toast does. */
+const roleFor = (tone: BannerTone): 'alert' | 'status' => (tone === 'danger' ? 'alert' : 'status')
+
 /**
  * A notice in the page flow. Danger is `role="alert"`, announced at once;
  * every other tone is `role="status"`, announced politely.
@@ -27,7 +30,7 @@ const icons: Record<BannerTone, StrokeIconName> = {
 export default function Banner({ tone = 'info', title, action, className = '', children, ...props }: BannerProps) {
   return (
     <div
-      role={tone === 'danger' ? 'alert' : 'status'}
+      role={roleFor(tone)}
       className={cx(styles.banner, styles[`banner--${tone}`], className)}
       {...props}
     >

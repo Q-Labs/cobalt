@@ -11,8 +11,8 @@ export { Button, Badge, Tag, Avatar, Input, ProgressBar, ProgressMini, StatusDot
 export type { ButtonProps, ButtonVariant, ButtonSize, BadgeProps, BadgeVariant, TagProps, AvatarProps, AvatarSize, InputProps, ProgressBarProps, ProgressColor, ProgressMiniProps, StatusDotProps, StatusVariant, DividerProps, DividerOrientation, NavBadgeProps, LogoMarkProps, LogoMarkName, TextareaProps, SelectProps, SelectOption, ChipProps, SkeletonProps, SkeletonVariant, CheckboxProps, StepperProps } from './atoms'
 
 // Molecules
-export { NavItem, MetricCard, StatItem, SignalItem, TimelineItem, MissionItem, UserBlock, ContactItem, QuickStatRow, SkillRow, ExperienceRole, EducationEntry, SegmentedControl, Toast } from './molecules'
-export type { NavItemProps, MetricCardProps, DeltaDirection, StatItemProps, SignalItemProps, SignalVariant, TimelineItemProps, MissionItemProps, MissionStatus, UserBlockProps, ContactItemProps, QuickStatRowProps, SkillRowProps, ExperienceRoleProps, EducationEntryProps, SegmentedControlProps, SegmentedOption, SegmentedControlSize, ToastProps, ToastVariant } from './molecules'
+export { NavItem, MetricCard, StatItem, SignalItem, TimelineItem, MissionItem, UserBlock, ContactItem, QuickStatRow, SkillRow, ExperienceRole, EducationEntry, SegmentedControl, Toast, Banner } from './molecules'
+export type { NavItemProps, MetricCardProps, DeltaDirection, StatItemProps, SignalItemProps, SignalVariant, TimelineItemProps, MissionItemProps, MissionStatus, UserBlockProps, ContactItemProps, QuickStatRowProps, SkillRowProps, ExperienceRoleProps, EducationEntryProps, SegmentedControlProps, SegmentedOption, SegmentedControlSize, ToastProps, ToastVariant, BannerProps, BannerTone } from './molecules'
 
 // Organisms
 export { Card, TopNav, Topbar, Hero, ProjectCard, FeatureCard, Sidebar, StatsRow, ExperienceBlock, StatusBar, Modal } from './organisms'

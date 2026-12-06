@@ -97,6 +97,11 @@
       "import": "./dist/esm/atoms/Textarea/Textarea.js",
       "require": "./dist/cjs/atoms/Textarea/Textarea.cjs"
     },
+    "./Banner": {
+      "types": "./dist/esm/molecules/Banner/Banner.d.ts",
+      "import": "./dist/esm/molecules/Banner/Banner.js",
+      "require": "./dist/cjs/molecules/Banner/Banner.cjs"
+    },
     "./ContactItem": {
       "types": "./dist/esm/molecules/ContactItem/ContactItem.d.ts",
       "import": "./dist/esm/molecules/ContactItem/ContactItem.js",
