@@ -16,6 +16,9 @@ export interface StepperProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   disabled?: boolean
 }
 
+/** Decimal places in a number, so step arithmetic can be rounded back to them. */
+const decimals = (n: number) => (String(n).split('.')[1] ?? '').length
+
 interface StepButtonProps {
   label: string
   glyph: string
@@ -49,6 +52,11 @@ export default function Stepper({
   const [internal, setInternal] = useState(defaultValue ?? min)
   const current = value ?? internal
 
+  const places = Math.max(decimals(step), decimals(current))
+  const round = (n: number) => Number(n.toFixed(places))
+  const down = round(current - step)
+  const up = round(current + step)
+
   const change = (next: number) => {
     if (value === undefined) setInternal(next)
     onChange?.(next)
@@ -56,11 +64,11 @@ export default function Stepper({
 
   return (
     <div role="group" aria-label={label} className={cx(styles.stepper, className)} {...props}>
-      <StepButton label={decrementLabel} glyph="−" disabled={disabled || current - step < min} onClick={() => change(current - step)} />
+      <StepButton label={decrementLabel} glyph="−" disabled={disabled || down < min} onClick={() => change(down)} />
       <output className={styles.value} aria-live="polite">
         {current}
       </output>
-      <StepButton label={incrementLabel} glyph="+" disabled={disabled || current + step > max} onClick={() => change(current + step)} />
+      <StepButton label={incrementLabel} glyph="+" disabled={disabled || up > max} onClick={() => change(up)} />
     </div>
   )
 }

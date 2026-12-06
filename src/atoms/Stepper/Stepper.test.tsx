@@ -59,6 +59,18 @@ describe('Stepper', () => {
     expect(screen.getByRole('status')).toHaveTextContent('5')
   })
 
+  it('reaches a fractional max exactly, without float drift', async () => {
+    const onChange = vi.fn()
+    render(<Stepper label="Hours" defaultValue={0} min={0} max={0.3} step={0.1} onChange={onChange} />)
+    const more = screen.getByRole('button', { name: 'One more' })
+    await userEvent.click(more)
+    await userEvent.click(more)
+    await userEvent.click(more)
+    expect(screen.getByRole('status')).toHaveTextContent('0.3')
+    expect(onChange).toHaveBeenLastCalledWith(0.3)
+    expect(more).toBeDisabled()
+  })
+
   it('works controlled', async () => {
     function Controlled() {
       const [n, setN] = useState(3)
