@@ -24,10 +24,35 @@ export interface ModalProps {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-const focusablesIn = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE))
+/** Controls in Tab order: a roving `tabIndex={-1}` option is focusable but not a Tab stop. */
+const focusablesIn = (el: HTMLElement) =>
+  Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((node) => node.tabIndex >= 0)
 
 /** Open modals, oldest first. Only the last one answers Escape, so a nested dialog closes alone. */
-const openStack: symbol[] = []
+const openStack: { id: symbol; root: HTMLElement }[] = []
+
+/** Elements this module made inert, so elements that were already inert are left alone. */
+const madeInert = new Set<Element>()
+
+/**
+ * Makes everything on <body> inert except the top modal's root. Run on every open and close,
+ * so two modals opened in the same render end with only the top one usable.
+ */
+function syncInert() {
+  const top = openStack[openStack.length - 1]?.root
+  Array.from(document.body.children).forEach((el) => {
+    if (el === top) {
+      if (madeInert.delete(el)) el.removeAttribute('inert')
+    } else if (top && !el.hasAttribute('inert')) {
+      el.setAttribute('inert', '')
+      madeInert.add(el)
+    }
+  })
+  if (!top) {
+    madeInert.forEach((el) => el.removeAttribute('inert'))
+    madeInert.clear()
+  }
+}
 
 export default function Modal({
   open,
@@ -72,16 +97,13 @@ export default function Modal({
   useEffect(() => {
     if (!open || !mounted) return
     const id = Symbol('modal')
-    openStack.push(id)
+    openStack.push({ id, root: rootRef.current! })
     const previous = document.activeElement as HTMLElement
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
     // Take the rest of the page out of reach (Tab, clicks, screen-reader browsing) while open.
-    const madeInert = Array.from(document.body.children).filter(
-      (el) => el !== rootRef.current && !el.hasAttribute('inert'),
-    )
-    madeInert.forEach((el) => el.setAttribute('inert', ''))
+    syncInert()
 
     // Start on the first control in the content; the close button is the fallback.
     const initial = focusablesIn(panelRef.current!).find((el) => el !== closeRef.current) ?? closeRef.current!
@@ -89,15 +111,15 @@ export default function Modal({
 
     const onKey = (e: KeyboardEvent) => {
       // Skip an Escape that content inside already handled (a combobox closing its own list).
-      if (e.key === 'Escape' && !e.defaultPrevented && openStack[openStack.length - 1] === id) onCloseRef.current()
+      if (e.key === 'Escape' && !e.defaultPrevented && openStack[openStack.length - 1].id === id) onCloseRef.current()
     }
     document.addEventListener('keydown', onKey)
 
     return () => {
-      openStack.splice(openStack.indexOf(id), 1)
+      openStack.splice(openStack.findIndex((entry) => entry.id === id), 1)
       document.removeEventListener('keydown', onKey)
       document.body.style.overflow = previousOverflow
-      madeInert.forEach((el) => el.removeAttribute('inert'))
+      syncInert()
       previous.focus() // after removing inert: an inert element can't take focus
     }
   }, [open, mounted])

@@ -203,6 +203,40 @@ describe('Modal', () => {
     expect(behind.closest('[inert]')).toBeNull()
   })
 
+  it('keeps the top dialog usable when two open in the same render', () => {
+    const { rerender } = render(
+      <>
+        <Modal open onClose={vi.fn()} title="Under" />
+        <Modal open onClose={vi.fn()} title="Top" />
+      </>,
+    )
+    const top = screen.getByRole('dialog', { name: 'Top' })
+    const under = screen.getByRole('dialog', { name: 'Under', hidden: true })
+    expect(top.closest('[inert]')).toBeNull()
+    expect(under.closest('[inert]')).not.toBeNull()
+
+    rerender(
+      <>
+        <Modal open onClose={vi.fn()} title="Under" />
+        <Modal open={false} onClose={vi.fn()} title="Top" />
+      </>,
+    )
+    expect(screen.getByRole('dialog', { name: 'Under' }).closest('[inert]')).toBeNull()
+  })
+
+  it('wraps Tab at the last real tab stop, skipping tabindex=-1 controls', async () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <button>First</button>
+        <button>Selected</button>
+        <button tabIndex={-1}>Roving</button>
+      </Modal>,
+    )
+    screen.getByRole('button', { name: 'Selected' }).focus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+  })
+
   it('leaves elements that were already inert alone on close', () => {
     const outside = document.createElement('div')
     outside.setAttribute('inert', '')
