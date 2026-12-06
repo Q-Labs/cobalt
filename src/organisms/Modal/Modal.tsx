@@ -24,9 +24,20 @@ export interface ModalProps {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-/** Controls in Tab order: a roving `tabIndex={-1}` option is focusable but not a Tab stop. */
+/** True when the node or an ancestor inside `container` is `hidden` or not displayed. */
+const isHidden = (node: HTMLElement, container: HTMLElement) => {
+  for (let el: HTMLElement | null = node; el && el !== container; el = el.parentElement) {
+    if (el.hidden || getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden') return true
+  }
+  return false
+}
+
+/**
+ * Controls in Tab order: a roving `tabIndex={-1}` option is focusable but not a Tab stop,
+ * and a hidden control can't take focus at all.
+ */
 const focusablesIn = (el: HTMLElement) =>
-  Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((node) => node.tabIndex >= 0)
+  Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((node) => node.tabIndex >= 0 && !isHidden(node, el))
 
 /** Open modals, oldest first. Only the last one answers Escape, so a nested dialog closes alone. */
 const openStack: { id: symbol; root: HTMLElement }[] = []
