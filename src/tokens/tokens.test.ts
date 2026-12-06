@@ -89,3 +89,19 @@ describe('warm tokens (happening now)', () => {
     expect(css).toMatch(/never[^\n]*warning/i)
   })
 })
+
+describe('text contrast (#18)', () => {
+  describe.each(['dark', 'light'] as const)('%s theme', (theme) => {
+    it.each(surfaces)('tertiary text is 4.5:1 or better on %s', (surface) => {
+      expect(contrast(theme, '--text-tertiary', surface)).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it.each(
+      ['--status-active', '--status-warning', '--status-danger', '--status-info', '--status-neutral'].flatMap((s) =>
+        surfaces.map((surface) => [s, surface]),
+      ),
+    )('%s text is 4.5:1 or better on %s', (status, surface) => {
+      expect(contrast(theme, status, surface)).toBeGreaterThanOrEqual(4.5)
+    })
+  })
+})
