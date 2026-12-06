@@ -31,6 +31,9 @@ const focusablesIn = (el: HTMLElement) =>
 /** Open modals, oldest first. Only the last one answers Escape, so a nested dialog closes alone. */
 const openStack: { id: symbol; root: HTMLElement }[] = []
 
+/** Body overflow from before the first modal opened, restored when the last one closes. */
+let savedOverflow = ''
+
 /** Elements this module made inert, so elements that were already inert are left alone. */
 const madeInert = new Set<Element>()
 
@@ -97,9 +100,9 @@ export default function Modal({
   useEffect(() => {
     if (!open || !mounted) return
     const id = Symbol('modal')
+    if (openStack.length === 0) savedOverflow = document.body.style.overflow
     openStack.push({ id, root: rootRef.current! })
     const previous = document.activeElement as HTMLElement
-    const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
     // Take the rest of the page out of reach (Tab, clicks, screen-reader browsing) while open.
@@ -118,7 +121,7 @@ export default function Modal({
     return () => {
       openStack.splice(openStack.findIndex((entry) => entry.id === id), 1)
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previousOverflow
+      if (openStack.length === 0) document.body.style.overflow = savedOverflow
       syncInert()
       previous.focus() // after removing inert: an inert element can't take focus
     }

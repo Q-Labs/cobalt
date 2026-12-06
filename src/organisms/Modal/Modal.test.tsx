@@ -203,6 +203,30 @@ describe('Modal', () => {
     expect(behind.closest('[inert]')).toBeNull()
   })
 
+  it('restores page scroll only when the last modal closes, whichever closes first', () => {
+    document.body.style.overflow = 'auto'
+    const { rerender } = render(
+      <>
+        <Modal open onClose={vi.fn()} title="Older" />
+        <Modal open onClose={vi.fn()} title="Newer" />
+      </>,
+    )
+    rerender(
+      <>
+        <Modal open={false} onClose={vi.fn()} title="Older" />
+        <Modal open onClose={vi.fn()} title="Newer" />
+      </>,
+    )
+    expect(document.body.style.overflow).toBe('hidden')
+    rerender(
+      <>
+        <Modal open={false} onClose={vi.fn()} title="Older" />
+        <Modal open={false} onClose={vi.fn()} title="Newer" />
+      </>,
+    )
+    expect(document.body.style.overflow).toBe('auto')
+  })
+
   it('keeps the top dialog usable when two open in the same render', () => {
     const { rerender } = render(
       <>
