@@ -35,9 +35,8 @@ export const WithDisabledTab: Story = {
   args: { tabs: tripTabs.map((t) => (t.value === 'rights' ? { ...t, disabled: true } : t)) },
 }
 
-/** At phone width the strip scrolls sideways instead of wrapping. */
-export const Phone: Story = {
-  parameters: { viewport: { defaultViewport: 'mobile1' } },
+/** In a narrow container the strip scrolls sideways instead of wrapping. */
+export const Narrow: Story = {
   decorators: [(Story) => <div style={{ maxWidth: 402 }}><Story /></div>],
 }
 

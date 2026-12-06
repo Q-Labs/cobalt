@@ -20,4 +20,4 @@ export type { CardProps, TopNavProps, TopbarProps, TopbarTitleElement, HeroProps
 
 // Templates
 export { DashboardLayout, PortfolioLayout, ResumeLayout, LandingLayout } from './templates'
-export type { DashboardLayoutProps, PortfolioLayoutProps, ResumeLayoutProps, LandingLayoutProps } from './templates'
+export type { DashboardLayoutProps, DashboardSidebarFrom, PortfolioLayoutProps, ResumeLayoutProps, LandingLayoutProps } from './templates'
