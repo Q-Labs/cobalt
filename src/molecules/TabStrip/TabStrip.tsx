@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useId, useRef } from 'react'
 import styles from './TabStrip.module.css'
 
 /** Where each roving-focus key moves to, as a position in the enabled list. */
@@ -23,7 +23,7 @@ export interface TabStripProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   tabs: TabStripItem[]
   value: string
   onChange: (value: string) => void
-  /** Prefix for each tab's id: `${idPrefix}-tab-${value}`. */
+  /** Prefix for each tab's id: `${idPrefix}-tab-${value}`. Defaults to an id unique to this strip. */
   idPrefix?: string
   /** Id of the panel the tabs control, set as each tab's aria-controls. */
   panelId?: string
@@ -38,12 +38,14 @@ export default function TabStrip({
   tabs,
   value,
   onChange,
-  idPrefix = 'tabstrip',
+  idPrefix,
   panelId,
   className = '',
   onKeyDown,
   ...props
 }: TabStripProps) {
+  const generatedPrefix = useId()
+  const prefix = idPrefix ?? generatedPrefix
   const refs = useRef<(HTMLButtonElement | null)[]>([])
   const enabled = tabs.map((t, i) => (t.disabled ? -1 : i)).filter((i) => i >= 0)
   const selected = tabs.findIndex((t) => t.value === value && !t.disabled)
@@ -78,7 +80,7 @@ export default function TabStrip({
           ref={(el) => { refs.current[i] = el }}
           type="button"
           role="tab"
-          id={`${idPrefix}-tab-${tab.value}`}
+          id={`${prefix}-tab-${tab.value}`}
           aria-controls={panelId}
           aria-selected={i === selected}
           tabIndex={i === tabStop ? 0 : -1}

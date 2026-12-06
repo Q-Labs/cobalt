@@ -87,6 +87,18 @@ describe('TabStrip', () => {
     expect(tab).toHaveAttribute('aria-controls', 'trip-panel')
   })
 
+  it('gives two strips without idPrefix different tab ids', () => {
+    render(
+      <>
+        <TabStrip aria-label="one" tabs={tabs} value="bookings" onChange={() => {}} />
+        <TabStrip aria-label="two" tabs={tabs} value="bookings" onChange={() => {}} />
+      </>
+    )
+    const [a, b] = screen.getAllByRole('tab', { name: 'Arrivals' })
+    expect(a.id).toBeTruthy()
+    expect(a.id).not.toBe(b.id)
+  })
+
   it('runs the consumer onKeyDown first and respects preventDefault', async () => {
     const onChange = vi.fn()
     const onKeyDown = vi.fn((e: React.KeyboardEvent) => e.preventDefault())
