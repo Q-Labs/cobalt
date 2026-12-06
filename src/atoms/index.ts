@@ -42,3 +42,6 @@ export type { ChipProps } from './Chip'
 
 export { default as Skeleton } from './Skeleton'
 export type { SkeletonProps, SkeletonVariant } from './Skeleton'
+
+export { default as Checkbox } from './Checkbox'
+export type { CheckboxProps } from './Checkbox'

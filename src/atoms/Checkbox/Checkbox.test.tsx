@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
-import { useState } from 'react'
+import { createRef, useState } from 'react'
 import Checkbox from './Checkbox'
 
 describe('Checkbox', () => {
@@ -68,5 +68,10 @@ describe('Checkbox', () => {
     const box = screen.getByRole('checkbox')
     expect(box).toHaveAttribute('name', 'travelers')
     expect(box.closest('label')).toHaveClass('extra')
+  })
+  it('forwards a ref to the input, for form libraries', () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<Checkbox label="Ana" ref={ref} />)
+    expect(ref.current).toBe(screen.getByRole('checkbox'))
   })
 })

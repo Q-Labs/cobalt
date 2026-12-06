@@ -27,6 +27,11 @@
       "import": "./dist/esm/atoms/Button/Button.js",
       "require": "./dist/cjs/atoms/Button/Button.cjs"
     },
+    "./Checkbox": {
+      "types": "./dist/esm/atoms/Checkbox/Checkbox.d.ts",
+      "import": "./dist/esm/atoms/Checkbox/Checkbox.js",
+      "require": "./dist/cjs/atoms/Checkbox/Checkbox.cjs"
+    },
     "./Chip": {
       "types": "./dist/esm/atoms/Chip/Chip.d.ts",
       "import": "./dist/esm/atoms/Chip/Chip.js",

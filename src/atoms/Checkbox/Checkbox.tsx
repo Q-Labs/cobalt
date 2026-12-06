@@ -1,4 +1,4 @@
-import React, { useId } from 'react'
+import React, { forwardRef, useId } from 'react'
 import cx from '../../utils/cx'
 import StrokeIcon from '../../utils/StrokeIcon'
 import styles from './Checkbox.module.css'
@@ -13,11 +13,15 @@ export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputE
  * A checkbox row. The whole row is the label, so tapping anywhere on it
  * ticks the box, and the row is at least 44px tall.
  */
-export default function Checkbox({ label, description, className = '', disabled, ...props }: CheckboxProps) {
+const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Checkbox(
+  { label, description, className = '', disabled, ...props },
+  ref,
+) {
   const descriptionId = useId()
   return (
     <label className={cx(styles.row, disabled && styles['row--disabled'], className)}>
       <input
+        ref={ref}
         type="checkbox"
         className={styles.input}
         disabled={disabled}
@@ -37,4 +41,6 @@ export default function Checkbox({ label, description, className = '', disabled,
       </span>
     </label>
   )
-}
+})
+
+export default Checkbox
