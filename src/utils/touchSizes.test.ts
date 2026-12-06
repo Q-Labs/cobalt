@@ -20,7 +20,8 @@ describe('touch sizes under 1100px (#42)', () => {
   })
 
   it('gives the small Button a 44px hit area without changing how it looks', () => {
-    expect(touchBlock('Button')).toMatch(/\.btn--sm::after\s*\{[^}]*inset:\s*-8px 0/)
+    // A fixed 44px box centred on the button, so the 1px border can't shrink it.
+    expect(touchBlock('Button')).toMatch(/\.btn--sm::after\s*\{[^}]*height:\s*44px[^}]*translateY\(-50%\)/)
   })
 
   it.each(['Input', 'Select'])('makes %s 44px tall with 16px text', (component) => {

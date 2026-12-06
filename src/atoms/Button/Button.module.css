@@ -86,5 +86,13 @@
   .btn--md { height: 44px; }
 
   .btn--sm { position: relative; }
-  .btn--sm::after { content: ''; position: absolute; inset: -8px 0; }
+  .btn--sm::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
 }
