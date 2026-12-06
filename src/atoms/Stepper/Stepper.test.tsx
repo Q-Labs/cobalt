@@ -71,6 +71,12 @@ describe('Stepper', () => {
     expect(more).toBeDisabled()
   })
 
+  it('keeps tiny steps written in exponent form, such as 1e-7', async () => {
+    render(<Stepper label="Rate" defaultValue={0} step={0.0000001} />)
+    await userEvent.click(screen.getByRole('button', { name: 'One more' }))
+    expect(screen.getByRole('status')).toHaveTextContent('1e-7')
+  })
+
   it('works controlled', async () => {
     function Controlled() {
       const [n, setN] = useState(3)

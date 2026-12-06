@@ -16,8 +16,11 @@ export interface StepperProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   disabled?: boolean
 }
 
-/** Decimal places in a number, so step arithmetic can be rounded back to them. */
-const decimals = (n: number) => (String(n).split('.')[1] ?? '').length
+/** Decimal places in a number, including exponent form (`1e-7` has 7), so step arithmetic can be rounded back to them. */
+const decimals = (n: number) => {
+  const [mantissa, exponent = '0'] = String(n).split('e-')
+  return (mantissa.split('.')[1] ?? '').length + Number(exponent)
+}
 
 interface StepButtonProps {
   label: string
