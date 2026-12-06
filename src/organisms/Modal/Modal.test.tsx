@@ -248,6 +248,23 @@ describe('Modal', () => {
     expect(screen.getByRole('dialog', { name: 'Under' }).closest('[inert]')).toBeNull()
   })
 
+  it('skips hidden controls when wrapping Tab and Shift+Tab', async () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <button>Visible</button>
+        <div style={{ display: 'none' }}>
+          <button>In a hidden box</button>
+        </div>
+        <button hidden>Hidden</button>
+      </Modal>,
+    )
+    screen.getByRole('button', { name: 'Visible' }).focus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    expect(screen.getByRole('button', { name: 'Visible' })).toHaveFocus()
+  })
+
   it('wraps Tab at the last real tab stop, skipping tabindex=-1 controls', async () => {
     render(
       <Modal open onClose={vi.fn()} title="T">
