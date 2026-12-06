@@ -105,5 +105,10 @@ describe('DashboardLayout', () => {
     it('sizes the shell with dynamic viewport units', () => {
       expect(css).toContain('100dvh')
     })
+
+    it('sizes the Sidebar to the same dynamic height, so its footer is never clipped', () => {
+      const sidebarCss = readFileSync(resolve(__dirname, '../../organisms/Sidebar/Sidebar.module.css'), 'utf8')
+      expect(sidebarCss).toMatch(/height:\s*100vh;\s*height:\s*100dvh;/)
+    })
   })
 })
