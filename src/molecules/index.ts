@@ -33,3 +33,6 @@ export type { ExperienceRoleProps } from './ExperienceRole'
 
 export { default as EducationEntry } from './EducationEntry'
 export type { EducationEntryProps } from './EducationEntry'
+
+export { default as TabStrip } from './TabStrip'
+export type { TabStripProps, TabStripItem } from './TabStrip'
