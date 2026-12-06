@@ -64,6 +64,7 @@ describe('token contrast helper', () => {
 })
 
 const surfaces = ['--bg-base', '--bg-surface', '--bg-raised']
+const statuses = ['--status-active', '--status-warning', '--status-danger', '--status-info', '--status-neutral']
 
 describe('warm tokens (happening now)', () => {
   describe.each(['dark', 'light'] as const)('%s theme', (theme) => {
@@ -87,5 +88,17 @@ describe('warm tokens (happening now)', () => {
   it('says warm means happening now and is never a warning', () => {
     expect(css).toMatch(/warm[^\n]*happening now/i)
     expect(css).toMatch(/never[^\n]*warning/i)
+  })
+})
+
+describe('text contrast (#18)', () => {
+  describe.each(['dark', 'light'] as const)('%s theme', (theme) => {
+    it.each(surfaces)('tertiary text is 4.5:1 or better on %s', (surface) => {
+      expect(contrast(theme, '--text-tertiary', surface)).toBeGreaterThanOrEqual(4.5)
+    })
+
+    it.each(statuses.flatMap((status) => surfaces.map((surface) => [status, surface])))('%s text is 4.5:1 or better on %s', (status, surface) => {
+      expect(contrast(theme, status, surface)).toBeGreaterThanOrEqual(4.5)
+    })
   })
 })
