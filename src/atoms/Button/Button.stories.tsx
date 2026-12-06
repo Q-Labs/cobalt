@@ -27,3 +27,17 @@ export const Clickable: Story = {
     await expect(button).toBeInTheDocument()
   },
 }
+
+/**
+ * Every size side by side. Under 1100px wide (touch layouts) the default size is 44px tall,
+ * and the small size keeps its look but gets a 44px tap area. From 1100px the sizes are as in 0.4.0.
+ */
+export const AllSizes: Story = {
+  render: () => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+      <Button size="sm">Small</Button>
+      <Button>Default</Button>
+      <Button size="lg">Large</Button>
+    </div>
+  ),
+}
