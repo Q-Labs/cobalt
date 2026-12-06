@@ -7,8 +7,8 @@ export { Display, Heading, Body, Label, Mono } from './typography'
 export type { DisplayProps, DisplayVariant, HeadingProps, HeadingLevel, BodyProps, BodyVariant, LabelProps, LabelVariant, MonoProps, MonoVariant } from './typography'
 
 // Atoms
-export { Button, Badge, Tag, Avatar, Input, ProgressBar, ProgressMini, StatusDot, Divider, NavBadge, LogoMark, Textarea, Select, Chip, Skeleton, Checkbox } from './atoms'
-export type { ButtonProps, ButtonVariant, ButtonSize, BadgeProps, BadgeVariant, TagProps, AvatarProps, AvatarSize, InputProps, ProgressBarProps, ProgressColor, ProgressMiniProps, StatusDotProps, StatusVariant, DividerProps, DividerOrientation, NavBadgeProps, LogoMarkProps, LogoMarkName, TextareaProps, SelectProps, SelectOption, ChipProps, SkeletonProps, SkeletonVariant, CheckboxProps } from './atoms'
+export { Button, Badge, Tag, Avatar, Input, ProgressBar, ProgressMini, StatusDot, Divider, NavBadge, LogoMark, Textarea, Select, Chip, Skeleton, Checkbox, Stepper } from './atoms'
+export type { ButtonProps, ButtonVariant, ButtonSize, BadgeProps, BadgeVariant, TagProps, AvatarProps, AvatarSize, InputProps, ProgressBarProps, ProgressColor, ProgressMiniProps, StatusDotProps, StatusVariant, DividerProps, DividerOrientation, NavBadgeProps, LogoMarkProps, LogoMarkName, TextareaProps, SelectProps, SelectOption, ChipProps, SkeletonProps, SkeletonVariant, CheckboxProps, StepperProps } from './atoms'
 
 // Molecules
 export { NavItem, MetricCard, StatItem, SignalItem, TimelineItem, MissionItem, UserBlock, ContactItem, QuickStatRow, SkillRow, ExperienceRole, EducationEntry, SegmentedControl, Toast } from './molecules'

@@ -82,6 +82,11 @@
       "import": "./dist/esm/atoms/StatusDot/StatusDot.js",
       "require": "./dist/cjs/atoms/StatusDot/StatusDot.cjs"
     },
+    "./Stepper": {
+      "types": "./dist/esm/atoms/Stepper/Stepper.d.ts",
+      "import": "./dist/esm/atoms/Stepper/Stepper.js",
+      "require": "./dist/cjs/atoms/Stepper/Stepper.cjs"
+    },
     "./Tag": {
       "types": "./dist/esm/atoms/Tag/Tag.d.ts",
       "import": "./dist/esm/atoms/Tag/Tag.js",

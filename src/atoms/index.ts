@@ -45,3 +45,6 @@ export type { SkeletonProps, SkeletonVariant } from './Skeleton'
 
 export { default as Checkbox } from './Checkbox'
 export type { CheckboxProps } from './Checkbox'
+
+export { default as Stepper } from './Stepper'
+export type { StepperProps } from './Stepper'

@@ -16,6 +16,21 @@ export interface StepperProps extends Omit<React.HTMLAttributes<HTMLDivElement>,
   disabled?: boolean
 }
 
+interface StepButtonProps {
+  label: string
+  glyph: string
+  disabled: boolean
+  onClick: () => void
+}
+
+function StepButton({ label, glyph, disabled, onClick }: StepButtonProps) {
+  return (
+    <button type="button" className={styles.button} aria-label={label} disabled={disabled} onClick={onClick}>
+      <span aria-hidden="true">{glyph}</span>
+    </button>
+  )
+}
+
 /** Two 44px buttons around a number. The number is a polite live region, so each change is read out. */
 export default function Stepper({
   label,
@@ -41,27 +56,11 @@ export default function Stepper({
 
   return (
     <div role="group" aria-label={label} className={cx(styles.stepper, className)} {...props}>
-      <button
-        type="button"
-        className={styles.button}
-        aria-label={decrementLabel}
-        disabled={disabled || current - step < min}
-        onClick={() => change(current - step)}
-      >
-        <span aria-hidden="true">−</span>
-      </button>
+      <StepButton label={decrementLabel} glyph="−" disabled={disabled || current - step < min} onClick={() => change(current - step)} />
       <output className={styles.value} aria-live="polite">
         {current}
       </output>
-      <button
-        type="button"
-        className={styles.button}
-        aria-label={incrementLabel}
-        disabled={disabled || current + step > max}
-        onClick={() => change(current + step)}
-      >
-        <span aria-hidden="true">+</span>
-      </button>
+      <StepButton label={incrementLabel} glyph="+" disabled={disabled || current + step > max} onClick={() => change(current + step)} />
     </div>
   )
 }
