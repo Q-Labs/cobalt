@@ -39,8 +39,11 @@ const isHidden = (node: HTMLElement, container: HTMLElement) => {
 const focusablesIn = (el: HTMLElement) =>
   Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((node) => node.tabIndex >= 0 && !isHidden(node, el))
 
-/** Open modals, oldest first. Only the last one answers Escape, so a nested dialog closes alone. */
-const openStack: { id: symbol; root: HTMLElement }[] = []
+/**
+ * Open modals, oldest first. Only the last one answers Escape, so a nested dialog closes alone.
+ * `previous` is where focus goes back to when that modal closes.
+ */
+const openStack: { id: symbol; root: HTMLElement; previous: HTMLElement }[] = []
 
 /** Body overflow from before the first modal opened, restored when the last one closes. */
 let savedOverflow = ''
@@ -112,8 +115,8 @@ export default function Modal({
     if (!open || !mounted) return
     const id = Symbol('modal')
     if (openStack.length === 0) savedOverflow = document.body.style.overflow
-    openStack.push({ id, root: rootRef.current! })
-    const previous = document.activeElement as HTMLElement
+    const entry = { id, root: rootRef.current!, previous: document.activeElement as HTMLElement }
+    openStack.push(entry)
     document.body.style.overflow = 'hidden'
 
     // Take the rest of the page out of reach (Tab, clicks, screen-reader browsing) while open.
@@ -130,11 +133,19 @@ export default function Modal({
     document.addEventListener('keydown', onKey)
 
     return () => {
-      openStack.splice(openStack.findIndex((entry) => entry.id === id), 1)
+      const index = openStack.indexOf(entry)
+      openStack.splice(index, 1)
+      // A modal opened from inside this one would return focus to a control that is about to go.
+      // Hand it this modal's own return target instead, so focus ends back on the page.
+      openStack.slice(index).forEach((later) => {
+        if (entry.root.contains(later.previous)) later.previous = entry.previous
+      })
       document.removeEventListener('keydown', onKey)
       if (openStack.length === 0) document.body.style.overflow = savedOverflow
       syncInert()
-      previous.focus() // after removing inert: an inert element can't take focus
+      // Only the top modal moves focus: one closing underneath leaves the user where they are.
+      // Focus after removing inert, because an inert element can't take focus.
+      if (index === openStack.length) entry.previous.focus()
     }
   }, [open, mounted])
 
