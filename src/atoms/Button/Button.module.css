@@ -80,3 +80,19 @@
   background: var(--bg-overlay);
   transform: scale(0.98);
 }
+
+/* Touch layouts: 44px targets. md grows; sm keeps its look and gains a 44px hit area. */
+@media (max-width: 1099.98px) {
+  .btn--md { height: 44px; }
+
+  .btn--sm { position: relative; }
+  .btn--sm::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+}
