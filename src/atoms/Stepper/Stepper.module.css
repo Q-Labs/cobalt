@@ -1,0 +1,35 @@
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) { background: var(--bg-overlay); }
+.button:disabled { color: var(--text-tertiary); cursor: not-allowed; }
+.button:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+
+.value {
+  min-width: 36px;
+  padding: 0 var(--space-2);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
