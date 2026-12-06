@@ -117,6 +117,11 @@
       "import": "./dist/esm/molecules/StatItem/StatItem.js",
       "require": "./dist/cjs/molecules/StatItem/StatItem.cjs"
     },
+    "./TabStrip": {
+      "types": "./dist/esm/molecules/TabStrip/TabStrip.d.ts",
+      "import": "./dist/esm/molecules/TabStrip/TabStrip.js",
+      "require": "./dist/cjs/molecules/TabStrip/TabStrip.cjs"
+    },
     "./TimelineItem": {
       "types": "./dist/esm/molecules/TimelineItem/TimelineItem.d.ts",
       "import": "./dist/esm/molecules/TimelineItem/TimelineItem.js",

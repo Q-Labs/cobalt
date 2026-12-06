@@ -1,6 +1,17 @@
 import React, { useRef } from 'react'
 import styles from './TabStrip.module.css'
 
+/** Where each roving-focus key moves to, as a position in the enabled list. */
+function targetPosition(key: string, pos: number, last: number): number | undefined {
+  switch (key) {
+    case 'ArrowRight': return pos === last ? 0 : pos + 1
+    case 'ArrowLeft': return pos <= 0 ? last : pos - 1
+    case 'Home': return 0
+    case 'End': return last
+    default: return undefined
+  }
+}
+
 export interface TabStripItem {
   value: string
   label: string
@@ -46,17 +57,11 @@ export default function TabStrip({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(e)
     if (e.defaultPrevented) return
-    const pos = enabled.indexOf(refs.current.indexOf(document.activeElement as HTMLButtonElement))
-    const last = enabled.length - 1
-    const next: Record<string, number> = {
-      ArrowRight: pos === last ? 0 : pos + 1,
-      ArrowLeft: pos <= 0 ? last : pos - 1,
-      Home: 0,
-      End: last,
-    }
-    if (!(e.key in next)) return
+    const focused = refs.current.indexOf(document.activeElement as HTMLButtonElement)
+    const target = targetPosition(e.key, enabled.indexOf(focused), enabled.length - 1)
+    if (target === undefined) return
     e.preventDefault()
-    select(enabled[next[e.key]])
+    select(enabled[target])
   }
 
   return (

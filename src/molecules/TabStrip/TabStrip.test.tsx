@@ -50,6 +50,8 @@ describe('TabStrip', () => {
     expect(screen.getByRole('tab', { name: /Bookings/ })).toHaveFocus()
     await userEvent.keyboard('{ArrowLeft}')
     expect(screen.getByRole('tab', { name: 'Money' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('tab', { name: 'Arrivals' })).toHaveFocus()
   })
 
   it('jumps to the first and last enabled tab with Home and End', async () => {
