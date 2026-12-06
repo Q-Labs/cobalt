@@ -1,0 +1,33 @@
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--banner-tone) 10%, var(--bg-surface));
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+}
+
+.icon { flex: none; margin-top: 1px; color: var(--banner-tone); }
+
+.text { flex: 1; min-width: 0; }
+
+.title { color: var(--text-primary); font-weight: var(--weight-semibold); }
+
+.body { margin-top: 2px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+
+.banner--info    { --banner-tone: var(--status-info); }
+.banner--warning { --banner-tone: var(--status-warning); }
+.banner--danger  { --banner-tone: var(--status-danger); }
+.banner--ok      { --banner-tone: var(--status-active); }
+
+/* Unknown: dashed outline as well as its icon, so it never reads as OK without colour. */
+.banner--unknown {
+  --banner-tone: var(--status-neutral);
+  border: 1px dashed var(--status-neutral);
+}
