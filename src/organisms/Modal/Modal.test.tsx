@@ -311,6 +311,26 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Visible' })).toHaveFocus()
   })
 
+  it('leaves controls in a disabled fieldset out of initial focus and the Tab trap', async () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <fieldset disabled>
+          <input aria-label="Locked first" />
+        </fieldset>
+        <button>Enabled</button>
+        <fieldset disabled>
+          <button>Locked last</button>
+        </fieldset>
+      </Modal>,
+    )
+    const enabled = screen.getByRole('button', { name: 'Enabled' })
+    expect(enabled).toHaveFocus()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+    await userEvent.tab({ shift: true })
+    expect(enabled).toHaveFocus()
+  })
+
   it('wraps Tab at the last real tab stop, skipping tabindex=-1 controls', async () => {
     render(
       <Modal open onClose={vi.fn()} title="T">

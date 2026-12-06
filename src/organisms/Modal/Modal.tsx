@@ -34,10 +34,13 @@ const isHidden = (node: HTMLElement, container: HTMLElement) => {
 
 /**
  * Controls in Tab order: a roving `tabIndex={-1}` option is focusable but not a Tab stop,
- * and a hidden control can't take focus at all.
+ * and a hidden or disabled control can't take focus at all. `:disabled` also catches a
+ * control inside a disabled fieldset, which the `[disabled]` attribute check misses.
  */
 const focusablesIn = (el: HTMLElement) =>
-  Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((node) => node.tabIndex >= 0 && !isHidden(node, el))
+  Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (node) => node.tabIndex >= 0 && !node.matches(':disabled') && !isHidden(node, el),
+  )
 
 /**
  * Open modals, oldest first. Only the last one answers Escape, so a nested dialog closes alone.
