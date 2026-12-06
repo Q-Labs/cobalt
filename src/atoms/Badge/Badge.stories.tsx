@@ -18,3 +18,6 @@ export const Danger: Story = { args: { variant: 'danger', children: 'Danger' } }
 export const Info: Story = { args: { variant: 'info', children: 'Info' } }
 export const Shipped: Story = { args: { variant: 'shipped', children: 'Shipped' } }
 export const WIP: Story = { args: { variant: 'wip', children: 'In Progress' } }
+
+/** Dashed outline, its own icon and the word: never mistaken for OK without colour. */
+export const Unknown: Story = { args: { variant: 'unknown', children: 'Not known' } }

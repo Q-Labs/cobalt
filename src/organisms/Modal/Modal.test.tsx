@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -396,5 +398,22 @@ describe('Modal', () => {
     await userEvent.keyboard('{Escape}')
     expect(first).not.toHaveBeenCalled()
     expect(second).toHaveBeenCalledOnce()
+  })
+
+  describe('bottom sheet stylesheet', () => {
+    const css = readFileSync(resolve(__dirname, 'Modal.module.css'), 'utf8')
+
+    it('turns a responsive modal into a bottom sheet under 720px, matching the layout breakpoint', () => {
+      expect(css).toMatch(/@media \(max-width: 719\.98px\)\s*\{\s*\.panel--responsive/)
+      expect(css).not.toContain('639px')
+    })
+
+    it('keeps the sheet footer clear of the home indicator', () => {
+      expect(css).toContain('env(safe-area-inset-bottom')
+    })
+
+    it('caps the sheet with dynamic viewport units so browser bars never hide it', () => {
+      expect(css).toContain('92dvh')
+    })
   })
 })
