@@ -81,6 +81,13 @@ CI enforces 100% coverage. A PR cannot merge until all checks are green.
 
 ---
 
+## Browser Support
+
+- **Browser support:** Baseline Widely available with no fallback. Newly available only behind feature detection with a working fallback. Nothing outside Baseline in core functionality. Before building UI, search the Modern Web Guidance skill (`npx -y modern-web-guidance@latest search "<task>"`), retrieve the guide and follow it. Name the guide ids in the PR. This repo's own rules win where they differ. The skill is vendored in `.claude/skills/modern-web-guidance/` and pinned in `skills-lock.json`; refresh it with `npx skills update`, never by hand.
+- Use the native element before writing a custom one: `<dialog>`, `popover`, `<details>`.
+
+---
+
 ## Testing Rules
 
 - **100% coverage enforced** on lines, functions, branches, and statements.
