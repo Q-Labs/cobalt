@@ -186,7 +186,8 @@ export default function Modal({
   }, [open, mounted])
 
   const trapTab = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== 'Tab') return
+    // Skip a Tab that content already handled (an editor inserting indentation).
+    if (e.key !== 'Tab' || e.defaultPrevented) return
     const focusables = focusablesIn(panelRef.current!)
     const first = focusables[0]
     const last = focusables[focusables.length - 1]
