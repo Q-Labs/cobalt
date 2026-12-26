@@ -21,8 +21,15 @@ export interface ModalProps {
   className?: string
 }
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const EDITABLE = '[contenteditable]:not([contenteditable="false"])'
+const FOCUSABLE = `a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), ${EDITABLE}`
+
+/**
+ * True for a Tab stop. An editable region with no `tabindex` is one in every browser, though
+ * some DOMs (jsdom) report its `tabIndex` as -1, so it is recognised by its attributes.
+ */
+const isTabStop = (node: HTMLElement) =>
+  node.tabIndex >= 0 || (!node.hasAttribute('tabindex') && node.matches(EDITABLE))
 
 /** True when the node or an ancestor inside `container` is `hidden` or not displayed. */
 const isHidden = (node: HTMLElement, container: HTMLElement) => {
@@ -39,7 +46,7 @@ const isHidden = (node: HTMLElement, container: HTMLElement) => {
  */
 const focusablesIn = (el: HTMLElement) =>
   Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (node) => node.tabIndex >= 0 && !node.matches(':disabled') && !isHidden(node, el),
+    (node) => isTabStop(node) && !node.matches(':disabled') && !isHidden(node, el),
   )
 
 /**
@@ -109,9 +116,14 @@ export default function Modal({
     setTheme(readTheme())
   }, [])
 
-  // Re-read on each open in case the theme was switched while the modal was closed.
+  // Re-read on each open in case the theme was switched while the modal was closed, then
+  // follow any theme switch while it stays open (a CobaltProvider prop, a toolbar on <html>).
   useEffect(() => {
-    if (open) setTheme(readTheme())
+    if (!open) return
+    setTheme(readTheme())
+    const observer = new MutationObserver(() => setTheme(readTheme()))
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'], subtree: true })
+    return () => observer.disconnect()
   }, [open])
 
   useEffect(() => {

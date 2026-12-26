@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { renderToString } from 'react-dom/server'
@@ -9,6 +9,7 @@ import Modal from './Modal'
 
 afterEach(() => {
   document.body.style.overflow = ''
+  document.documentElement.removeAttribute('data-theme')
 })
 
 describe('Modal', () => {
@@ -178,6 +179,26 @@ describe('Modal', () => {
     expect(screen.getByRole('dialog').closest('[data-theme]')).toHaveAttribute('data-theme', 'light')
   })
 
+  it('follows a theme change on the themed ancestor while open', async () => {
+    render(
+      <div data-testid="themed" data-theme="light">
+        <Modal open onClose={vi.fn()} title="T" />
+      </div>,
+    )
+    screen.getByTestId('themed').setAttribute('data-theme', 'dark')
+    await waitFor(() =>
+      expect(screen.getByRole('dialog').closest('[data-theme]')).toHaveAttribute('data-theme', 'dark'),
+    )
+  })
+
+  it('follows a theme set on <html> while open, and stops watching once closed', async () => {
+    const { rerender } = render(<Modal open onClose={vi.fn()} title="T" />)
+    document.documentElement.setAttribute('data-theme', 'light')
+    // The portal root itself carries the theme; <html> matching closest() would prove nothing.
+    await waitFor(() => expect(screen.getByRole('dialog').parentElement).toHaveAttribute('data-theme', 'light'))
+    rerender(<Modal open={false} onClose={vi.fn()} title="T" />)
+  })
+
   it('sets no theme on the portal when no ancestor has one', () => {
     render(<Modal open onClose={vi.fn()} title="T" />)
     expect(screen.getByRole('dialog').closest('[data-theme]')).toBeNull()
@@ -329,6 +350,22 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
     await userEvent.tab({ shift: true })
     expect(enabled).toHaveFocus()
+  })
+
+  it('treats an editable region as a tab stop unless it opts out', async () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <div contentEditable suppressContentEditableWarning aria-label="Notes" />
+        <div contentEditable="false" suppressContentEditableWarning aria-label="Read only" />
+        <div contentEditable suppressContentEditableWarning tabIndex={-1} aria-label="Skipped" />
+      </Modal>,
+    )
+    const notes = screen.getByLabelText('Notes')
+    expect(notes).toHaveFocus()
+    fireEvent.keyDown(notes, { key: 'Tab' })
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Close' }), { key: 'Tab', shiftKey: true })
+    expect(notes).toHaveFocus()
   })
 
   it('wraps Tab at the last real tab stop, skipping tabindex=-1 controls', async () => {
