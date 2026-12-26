@@ -21,15 +21,17 @@ export interface ModalProps {
   className?: string
 }
 
-const EDITABLE = '[contenteditable]:not([contenteditable="false"])'
-const FOCUSABLE = `a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), ${EDITABLE}`
-
 /**
- * True for a Tab stop. An editable region with no `tabindex` is one in every browser, though
- * some DOMs (jsdom) report its `tabIndex` as -1, so it is recognised by its attributes.
+ * Elements browsers make Tab stops on their own that some DOMs (jsdom) report with a
+ * `tabIndex` of -1: an editable region, a disclosure's summary, media with controls, a frame.
  */
+const NATIVE_TAB_STOPS =
+  '[contenteditable]:not([contenteditable="false"]), details > summary:first-of-type, audio[controls], video[controls], iframe'
+const FOCUSABLE = `a[href], area[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), ${NATIVE_TAB_STOPS}`
+
+/** True for a Tab stop. A native one is recognised by its markup unless a `tabindex` overrides it. */
 const isTabStop = (node: HTMLElement) =>
-  node.tabIndex >= 0 || (!node.hasAttribute('tabindex') && node.matches(EDITABLE))
+  node.tabIndex >= 0 || (!node.hasAttribute('tabindex') && node.matches(NATIVE_TAB_STOPS))
 
 /** True when the node or an ancestor inside `container` is `hidden` or not displayed. */
 const isHidden = (node: HTMLElement, container: HTMLElement) => {
