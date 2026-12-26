@@ -154,7 +154,7 @@ npm run build-storybook  # Static Storybook → storybook-static/
 
 ## Publishing
 
-Releases are managed by Changesets. See [CLAUDE.md](./CLAUDE.md) for the contributor workflow.
+Each PR that changes the package bumps its own version, and merging it publishes. See [CLAUDE.md](./CLAUDE.md) for the contributor workflow.
 
 ---
 
