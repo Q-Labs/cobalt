@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import Modal from './Modal'
@@ -163,6 +163,51 @@ describe('Modal', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).toBeNull()
+    expect(opener).toHaveFocus()
+  })
+
+  it('keeps content autofocus and still returns focus to the opener', async () => {
+    function Harness() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Rename</button>
+          <Modal open={open} onClose={() => setOpen(false)} title="Rename">
+            <button>Cancel</button>
+            <input aria-label="Name" autoFocus />
+          </Modal>
+        </>
+      )
+    }
+    render(<Harness />)
+    const opener = screen.getByRole('button', { name: 'Rename' })
+    await userEvent.click(opener)
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(opener).toHaveFocus()
+  })
+
+  it('returns focus to the opener under StrictMode, which runs effects twice', async () => {
+    function Harness() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Open</button>
+          <Modal open={open} onClose={() => setOpen(false)} title="T">
+            <button>Inside</button>
+          </Modal>
+        </>
+      )
+    }
+    render(
+      <StrictMode>
+        <Harness />
+      </StrictMode>,
+    )
+    const opener = screen.getByRole('button', { name: 'Open' })
+    await userEvent.click(opener)
+    expect(screen.getByRole('button', { name: 'Inside' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
     expect(opener).toHaveFocus()
   })
 
@@ -390,6 +435,32 @@ describe('Modal', () => {
     expect(screen.getByTitle('Map')).toHaveFocus()
     fireEvent.keyDown(screen.getByTitle('Map'), { key: 'Tab' })
     expect(close).toHaveFocus()
+  })
+
+  it('leaves the content of a closed disclosure out of the Tab trap, but not its summary', () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <details>
+          <summary>Advanced</summary>
+          <button>Concealed</button>
+        </details>
+        <details open>
+          <summary>Shown</summary>
+          <button>Revealed</button>
+        </details>
+        <details>
+          <summary>Last</summary>
+          <div>
+            <button>Deeply concealed</button>
+          </div>
+        </details>
+      </Modal>,
+    )
+    expect(screen.getByText('Advanced')).toHaveFocus()
+    const close = screen.getByRole('button', { name: 'Close' })
+    close.focus()
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+    expect(screen.getByText('Last')).toHaveFocus()
   })
 
   it('wraps Tab at the last real tab stop, skipping tabindex=-1 controls', async () => {
