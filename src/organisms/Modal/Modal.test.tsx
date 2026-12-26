@@ -132,6 +132,18 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
   })
 
+  it('leaves a Tab that content already handled alone', () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <textarea aria-label="Code" onKeyDown={(e) => e.key === 'Tab' && e.preventDefault()} />
+      </Modal>,
+    )
+    const code = screen.getByRole('textbox', { name: 'Code' })
+    expect(code).toHaveFocus()
+    fireEvent.keyDown(code, { key: 'Tab' })
+    expect(code).toHaveFocus()
+  })
+
   it('ignores non-Tab keys inside the panel', () => {
     render(<Modal open onClose={vi.fn()} title="T"><input aria-label="Title" /></Modal>)
     const input = screen.getByRole('textbox')
