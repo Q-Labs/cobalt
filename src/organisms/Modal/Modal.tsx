@@ -33,10 +33,14 @@ const FOCUSABLE = `a[href], area[href], button:not([disabled]), input:not([disab
 const isTabStop = (node: HTMLElement) =>
   node.tabIndex >= 0 || (!node.hasAttribute('tabindex') && node.matches(NATIVE_TAB_STOPS))
 
-/** True when the node or an ancestor inside `container` is `hidden` or not displayed. */
+/**
+ * True when the node or an ancestor inside `container` is `hidden`, not displayed, or inside a
+ * closed `<details>` other than through its first summary, which stays visible.
+ */
 const isHidden = (node: HTMLElement, container: HTMLElement) => {
-  for (let el: HTMLElement | null = node; el && el !== container; el = el.parentElement) {
+  for (let el: HTMLElement | null = node, child: HTMLElement | null = null; el && el !== container; child = el, el = el.parentElement) {
     if (el.hidden || getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden') return true
+    if (el instanceof HTMLDetailsElement && !el.open && child !== el.querySelector(':scope > summary')) return true
   }
   return false
 }
@@ -118,6 +122,13 @@ export default function Modal({
     setTheme(readTheme())
   }, [])
 
+  // Where focus goes back to on close. It is read while rendering the open modal (only after mount, so on the client), before its
+  // content mounts, because an `autoFocus` control inside moves focus during that commit.
+  const returnTargetRef = useRef<HTMLElement | null>(null)
+  // Cleared while closed, and kept through StrictMode's second effect run while open.
+  if (!open) returnTargetRef.current = null
+  else if (mounted && !returnTargetRef.current) returnTargetRef.current = document.activeElement as HTMLElement
+
   // Re-read on each open in case the theme was switched while the modal was closed, then
   // follow any theme switch while it stays open (a CobaltProvider prop, a toolbar on <html>).
   useEffect(() => {
@@ -132,16 +143,19 @@ export default function Modal({
     if (!open || !mounted) return
     const id = Symbol('modal')
     if (openStack.length === 0) savedOverflow = document.body.style.overflow
-    const entry = { id, root: rootRef.current!, previous: document.activeElement as HTMLElement }
+    const entry = { id, root: rootRef.current!, previous: returnTargetRef.current! }
     openStack.push(entry)
     document.body.style.overflow = 'hidden'
 
     // Take the rest of the page out of reach (Tab, clicks, screen-reader browsing) while open.
     syncInert()
 
-    // Start on the first control in the content; the close button is the fallback.
-    const initial = focusablesIn(panelRef.current!).find((el) => el !== closeRef.current) ?? closeRef.current!
-    initial.focus()
+    // Keep a control the content autofocused. Otherwise start on the first control in the
+    // content; the close button is the fallback.
+    if (!panelRef.current!.contains(document.activeElement)) {
+      const initial = focusablesIn(panelRef.current!).find((el) => el !== closeRef.current) ?? closeRef.current!
+      initial.focus()
+    }
 
     const onKey = (e: KeyboardEvent) => {
       // Skip an Escape that content inside already handled (a combobox closing its own list).

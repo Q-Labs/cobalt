@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useState } from 'react'
+import { StrictMode, useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import Modal from './Modal'
@@ -181,6 +181,30 @@ describe('Modal', () => {
     const opener = screen.getByRole('button', { name: 'Rename' })
     await userEvent.click(opener)
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(opener).toHaveFocus()
+  })
+
+  it('returns focus to the opener under StrictMode, which runs effects twice', async () => {
+    function Harness() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Open</button>
+          <Modal open={open} onClose={() => setOpen(false)} title="T">
+            <button>Inside</button>
+          </Modal>
+        </>
+      )
+    }
+    render(
+      <StrictMode>
+        <Harness />
+      </StrictMode>,
+    )
+    const opener = screen.getByRole('button', { name: 'Open' })
+    await userEvent.click(opener)
+    expect(screen.getByRole('button', { name: 'Inside' })).toHaveFocus()
     await userEvent.keyboard('{Escape}')
     expect(opener).toHaveFocus()
   })
