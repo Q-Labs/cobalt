@@ -368,6 +368,30 @@ describe('Modal', () => {
     expect(notes).toHaveFocus()
   })
 
+  it('treats native disclosure, media and frame controls as tab stops', () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <details>
+          <summary>More</summary>
+          <summary>Not the disclosure's control</summary>
+        </details>
+        <audio controls aria-label="Clip" />
+        <video controls aria-label="Film" />
+        <iframe title="Map" />
+        <video aria-label="No controls" />
+      </Modal>,
+    )
+    const more = screen.getByText('More')
+    expect(more).toHaveFocus()
+    // The frame is the last tab stop: Tab from it wraps to the close button, and back.
+    const close = screen.getByRole('button', { name: 'Close' })
+    close.focus()
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+    expect(screen.getByTitle('Map')).toHaveFocus()
+    fireEvent.keyDown(screen.getByTitle('Map'), { key: 'Tab' })
+    expect(close).toHaveFocus()
+  })
+
   it('wraps Tab at the last real tab stop, skipping tabindex=-1 controls', async () => {
     render(
       <Modal open onClose={vi.fn()} title="T">
