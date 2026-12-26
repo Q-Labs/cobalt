@@ -23,6 +23,7 @@
 - [ ] `tsc --noEmit` passes
 - [ ] `vite build` passes
 - [ ] Storybook builds without errors
+- [ ] `npm run check:version` passes (version bumped if shipped files changed)
 
 ## Visual review
 

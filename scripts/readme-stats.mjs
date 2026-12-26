@@ -2,7 +2,7 @@
 /**
  * Rewrites the stats table in README.md from package.json and the component folders.
  *
- * Runs as part of `npm run version-packages`, so the "Version Packages" PR carries the new table.
+ * Runs as part of `npm run version-packages`, so the PR that bumps the version carries the new table.
  * It is not a workflow that commits to `main`, because `main` only accepts pull requests (#62).
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
