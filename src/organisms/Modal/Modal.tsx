@@ -59,7 +59,7 @@ const focusablesIn = (el: HTMLElement) =>
  * Open modals, oldest first. Only the last one answers Escape, so a nested dialog closes alone.
  * `previous` is where focus goes back to when that modal closes.
  */
-const openStack: { id: symbol; root: HTMLElement; previous: HTMLElement }[] = []
+const openStack: { id: symbol; root: HTMLElement; previous: HTMLElement; start: () => HTMLElement }[] = []
 
 /** Body overflow from before the first modal opened, restored when the last one closes. */
 let savedOverflow = ''
@@ -143,19 +143,19 @@ export default function Modal({
     if (!open || !mounted) return
     const id = Symbol('modal')
     if (openStack.length === 0) savedOverflow = document.body.style.overflow
-    const entry = { id, root: rootRef.current!, previous: returnTargetRef.current! }
+    const panel = panelRef.current!
+    const close = closeRef.current!
+    // The first control in the content; the close button is the fallback.
+    const start = () => focusablesIn(panel).find((el) => el !== close) ?? close
+    const entry = { id, root: rootRef.current!, previous: returnTargetRef.current!, start }
     openStack.push(entry)
     document.body.style.overflow = 'hidden'
 
     // Take the rest of the page out of reach (Tab, clicks, screen-reader browsing) while open.
     syncInert()
 
-    // Keep a control the content autofocused. Otherwise start on the first control in the
-    // content; the close button is the fallback.
-    if (!panelRef.current!.contains(document.activeElement)) {
-      const initial = focusablesIn(panelRef.current!).find((el) => el !== closeRef.current) ?? closeRef.current!
-      initial.focus()
-    }
+    // Keep a control the content autofocused; otherwise start on the first control.
+    if (!panel.contains(document.activeElement)) start().focus()
 
     const onKey = (e: KeyboardEvent) => {
       // Skip an Escape that content inside already handled (a combobox closing its own list).
@@ -176,7 +176,12 @@ export default function Modal({
       syncInert()
       // Only the top modal moves focus: one closing underneath leaves the user where they are.
       // Focus after removing inert, because an inert element can't take focus.
-      if (index === openStack.length) entry.previous.focus()
+      // A return target outside the modal now on top is inert (two modals opened together
+      // share one), so focus moves into that modal instead.
+      if (index === openStack.length) {
+        const below = openStack[index - 1]
+        ;(below && !below.root.contains(entry.previous) ? below.start() : entry.previous).focus()
+      }
     }
   }, [open, mounted])
 

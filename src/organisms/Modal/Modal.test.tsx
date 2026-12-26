@@ -339,6 +339,25 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus()
   })
 
+  it('moves focus into the remaining modal when the top one of two opened together closes', () => {
+    const Pair = ({ under, top }: { under: boolean; top: boolean }) => (
+      <>
+        <button>Page</button>
+        <Modal open={under} onClose={vi.fn()} title="Under">
+          <button>Under control</button>
+        </Modal>
+        <Modal open={top} onClose={vi.fn()} title="Top" />
+      </>
+    )
+    const { rerender } = render(<Pair under={false} top={false} />)
+    screen.getByRole('button', { name: 'Page' }).focus()
+    rerender(<Pair under top />)
+    rerender(<Pair under top={false} />)
+    expect(screen.getByRole('button', { name: 'Under control' })).toHaveFocus()
+    rerender(<Pair under={false} top={false} />)
+    expect(screen.getByRole('button', { name: 'Page' })).toHaveFocus()
+  })
+
   it('keeps the top dialog usable when two open in the same render', () => {
     const { rerender } = render(
       <>
