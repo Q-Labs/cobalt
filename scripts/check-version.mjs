@@ -48,7 +48,7 @@ export const findProblem = ({ baseVersion, version, shipped, changelog, pendingC
   }
   if (difference === 0) {
     if (shipped.length === 0) return null
-    return `Version is still ${version}, but these shipped files changed:\n${shipped.map((file) => `  ${file}`).join('\n')}\nRun: ${BUMP}`
+    return `Version ${version} is already on the base branch, but these shipped files changed:\n${shipped.map((file) => `  ${file}`).join('\n')}\nRun: ${BUMP}`
   }
   if (!changelog.split(/\r?\n/).includes(`## ${version}`)) {
     return `CHANGELOG.md has no "## ${version}" entry.\nBump with Changesets instead of by hand: ${BUMP}`

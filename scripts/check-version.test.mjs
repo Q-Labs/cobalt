@@ -74,7 +74,7 @@ describe('findProblem', () => {
 
   it('fails the current version when shipped files changed, and names them', () => {
     const problem = findProblem({ ...release, version: '0.4.0' })
-    expect(problem).toContain('still 0.4.0')
+    expect(problem).toContain('0.4.0 is already on the base branch')
     expect(problem).toContain('src/index.ts')
     expect(problem).toContain('npm run version-packages')
   })
