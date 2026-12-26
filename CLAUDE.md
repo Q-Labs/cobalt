@@ -137,7 +137,7 @@ The CLI prompts you to pick `patch` / `minor` / `major` and write a short human-
 ### How the release pipeline works
 
 1. Your PR (with `.changeset/*.md`) merges to `main`.
-2. The `changeset.yml` workflow detects pending changesets and opens (or updates) a **"Version Packages" PR** that bumps `package.json` and appends to `CHANGELOG.md`.
+2. The `changeset.yml` workflow detects pending changesets and opens (or updates) a **"Version Packages" PR** that bumps `package.json`, appends to `CHANGELOG.md` and refreshes the README stats table.
 3. The team merges the "Version Packages" PR.
 4. The workflow runs again — no pending changesets remain, so it runs `npm run release` and publishes to GitHub Packages automatically.
 
@@ -164,4 +164,4 @@ import '@q-labs/cobalt/styles.css'
 
 ## Self-Updating README
 
-The `readme.yml` workflow runs on every push to `main`. It counts components, reads coverage from the lcov report, and rewrites the README stats table. Never manually edit the auto-generated section between `<!-- STATS:START -->` and `<!-- STATS:END -->`.
+`scripts/readme-stats.mjs` counts the components, reads the version from `package.json` and rewrites the README stats table. It runs inside `npm run version-packages`, so the "Version Packages" PR carries the new table. Nothing pushes to `main` directly, because `main` only accepts pull requests. Never manually edit the auto-generated section between `<!-- STATS:START -->` and `<!-- STATS:END -->`.
