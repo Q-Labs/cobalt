@@ -164,6 +164,27 @@ describe('Modal', () => {
     expect(opener).toHaveFocus()
   })
 
+  it('keeps content autofocus and still returns focus to the opener', async () => {
+    function Harness() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Rename</button>
+          <Modal open={open} onClose={() => setOpen(false)} title="Rename">
+            <button>Cancel</button>
+            <input aria-label="Name" autoFocus />
+          </Modal>
+        </>
+      )
+    }
+    render(<Harness />)
+    const opener = screen.getByRole('button', { name: 'Rename' })
+    await userEvent.click(opener)
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
+    expect(opener).toHaveFocus()
+  })
+
   it('renders no dialog on the server, even when open', () => {
     expect(renderToString(<Modal open onClose={vi.fn()} title="Add item" />)).not.toContain('role="dialog"')
   })
@@ -388,6 +409,32 @@ describe('Modal', () => {
     expect(screen.getByTitle('Map')).toHaveFocus()
     fireEvent.keyDown(screen.getByTitle('Map'), { key: 'Tab' })
     expect(close).toHaveFocus()
+  })
+
+  it('leaves the content of a closed disclosure out of the Tab trap, but not its summary', () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <details>
+          <summary>Advanced</summary>
+          <button>Concealed</button>
+        </details>
+        <details open>
+          <summary>Shown</summary>
+          <button>Revealed</button>
+        </details>
+        <details>
+          <summary>Last</summary>
+          <div>
+            <button>Deeply concealed</button>
+          </div>
+        </details>
+      </Modal>,
+    )
+    expect(screen.getByText('Advanced')).toHaveFocus()
+    const close = screen.getByRole('button', { name: 'Close' })
+    close.focus()
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+    expect(screen.getByText('Last')).toHaveFocus()
   })
 
   it('wraps Tab at the last real tab stop, skipping tabindex=-1 controls', async () => {
