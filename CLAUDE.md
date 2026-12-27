@@ -132,9 +132,21 @@ Commit the result. `version-packages` deletes the `.changeset/*.md` file it appl
 
 | Bump type | When to use |
 |---|---|
-| `patch` | Bug fixes, internal refactors with no API change |
-| `minor` | New components or props, backwards-compatible additions |
-| `major` | Removed/renamed exports, breaking prop changes, token renames |
+| `patch` | Bug fixes and internal refactors. An app sees no change apart from the bug being gone |
+| `minor` | New components or props, and any visible style change, accessibility fixes included. Before 1.0, breaking changes too |
+| `major` | Breaking changes, from 1.0 on |
+
+### Breaking changes
+
+**A change is breaking if an app that upgrades without changing its own code stops compiling, loses a function, or needs layout fixes.** Removed or renamed exports, props and tokens are breaking. So is a new default that hides or moves something people use.
+
+1. **Avoid it first.** Put the new behaviour behind a new prop and keep the old default. An upgrade is then safe, and each app opts in when it is ready.
+2. **If it cannot be avoided, bump the minor version before 1.0 and the major version from 1.0 on. Never a patch.** `^` ranges install patches without asking. Before 1.0 they do not cross a minor version, so an app has to choose the upgrade.
+3. **Start the changelog entry with "Breaking:".** Say who is affected and what to change in their code.
+4. **Deprecate before removing.** Mark the old export, prop or token `@deprecated` (a comment, for a token), name its replacement, and keep it working for at least one minor release.
+5. **A visible style change is at least a minor, even when it fixes accessibility.** Colours, sizes and breakpoints can upset an app's own layout, so they do not arrive in a patch.
+
+This is [D41 in the handbook](https://github.com/qiheme/handbook/blob/HEAD/blueprints/library.md#breaking-changes).
 
 ### What the `Version Check` job enforces
 
