@@ -52,3 +52,10 @@
   color: var(--status-warning);
   border-color: rgba(251, 191, 36, 0.2);
 }
+
+/* Unknown: a dashed outline plus an icon, so it reads differently from OK without colour. */
+.badge--unknown {
+  background: var(--tint-default);
+  color: var(--text-secondary);
+  border: 1px dashed var(--status-neutral);
+}

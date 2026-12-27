@@ -112,14 +112,15 @@
   border-top: 1px solid var(--border-subtle);
 }
 
-/* Sheet: docks to the bottom edge. `responsive` becomes a sheet under 640px. */
+/* Sheet: docks to the bottom edge. `responsive` becomes a sheet under 720px. */
 .panel--sheet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   max-width: none;
-  max-height: 90%;
+  max-height: 92%;
+  max-height: 92dvh;
   border-bottom: 0;
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
@@ -128,20 +129,30 @@
   display: block;
 }
 
-@media (max-width: 639px) {
+/* The last block in a sheet clears the home indicator. */
+.panel--sheet > :last-child {
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 719.98px) {
   .panel--responsive {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
     max-width: none;
-    max-height: 90%;
+    max-height: 92%;
+    max-height: 92dvh;
     border-bottom: 0;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   }
 
   .panel--responsive .grabber {
     display: block;
+  }
+
+  .panel--responsive > :last-child {
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   }
 
   .root {

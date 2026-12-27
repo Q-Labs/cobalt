@@ -24,12 +24,12 @@ export default defineConfig({
       },
       include: ['src/**/*.{ts,tsx}'],
       exclude: [
-        'src/**/*.stories.{ts,tsx}',
-        'src/**/*.config.{ts,tsx}',
-        'src/test-setup.ts',
-        'src/index.ts',
-        'src/tokens/**',
-        'src/**/index.ts',
+        'src/**/*.stories.{ts,tsx}', // Stories are examples. CI builds them
+        'src/**/*.config.{ts,tsx}', // Configuration, not behaviour
+        'src/test-setup.ts', // Runs before the tests, not part of the package
+        'src/index.ts', // Re-exports only
+        'src/tokens/**', // CSS, checked by tokens.test.ts
+        'src/**/index.ts', // Re-exports only
       ],
     },
   },

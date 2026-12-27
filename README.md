@@ -8,6 +8,8 @@
 
 Dark-first. Cobalt and crimson. Space Grotesk / DM Sans / JetBrains Mono.
 
+> **Beta.** Until 1.0.0, any minor release (0.8 to 0.9) can include breaking changes. Read the [changelog](./CHANGELOG.md) before you upgrade: breaking entries from here on start with "Breaking:". From 1.0.0, breaking changes will only come in major releases.
+
 ---
 
 ## Install
@@ -115,11 +117,11 @@ Reach for `<CobaltProvider>` only inside a React island that needs to override t
 <!-- STATS:START -->
 | Metric | Value |
 |---|---|
-| Version | `v0.6.0` |
-| Total components | 49 |
+| Version | `v0.9.0` |
+| Total components | 53 |
 | Typography | 5 |
-| Atoms | 15 |
-| Molecules | 14 |
+| Atoms | 17 |
+| Molecules | 16 |
 | Organisms | 11 |
 | Templates | 4 |
 | Test coverage | 100% |
@@ -152,6 +154,8 @@ npm run build            # Library build → dist/
 npm run build-storybook  # Static Storybook → storybook-static/
 ```
 
+CI fails a pull request over 400 changed lines or 20 files. If it can't be split, say why in the PR and add the `oversize` label.
+
 ## Publishing
 
 Each PR that changes the package bumps its own version, and merging it publishes. See [CLAUDE.md](./CLAUDE.md) for the contributor workflow.
@@ -166,7 +170,18 @@ Import tokens directly for custom integrations:
 @import '@q-labs/cobalt/tokens';
 ```
 
-Token categories: color primitives (`--cobalt-*`, `--black-*`, `--crimson-*`, `--silver-*`), semantic colors (`--bg-base`, `--text-primary`, `--accent-default`), typography scale, spacing, border radius.
+Token categories: color primitives (`--cobalt-*`, `--black-*`, `--crimson-*`, `--silver-*`, `--amber-*`), semantic colors (`--bg-base`, `--text-primary`, `--accent-default`), typography scale, spacing, border radius.
+
+### Warm: "happening now"
+
+| Token | Use | Dark | Light |
+|---|---|---|---|
+| `--warm-default` | Fills, dots and bars for a live state | `#E8A33D` | `#B45309` |
+| `--warm-text` | Warm text on any surface (4.5:1 or better) | `#F3C77A` | `#8A4B08` |
+| `--warm-subtle` | Tinted background behind warm text | amber at 14% | amber at 10% |
+| `--text-on-warm` | Text on a `--warm-default` fill | `#1A1206` | white |
+
+Warm means something is happening now: boarding, a live disruption, a shared arrival. It never means a warning; use `--status-warning` for that. Contrast is checked in `src/tokens/tokens.test.ts`.
 
 ---
 
