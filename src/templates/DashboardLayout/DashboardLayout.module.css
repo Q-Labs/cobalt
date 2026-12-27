@@ -42,9 +42,9 @@
   background: var(--bg-surface);
 }
 
-/* Phone: no sidebar; the top bar clears the notch and the content clears the home indicator. */
+/* Phone: the sidebar hides if the app opted in; the top bar clears the notch and the content clears the home indicator. */
 @media (max-width: 719.98px) {
-  .sidebarSlot { display: none; }
+  .layout[data-sidebar-from='tablet'] > .sidebarSlot { display: none; }
 
   .header { background: var(--bg-surface); padding-top: env(safe-area-inset-top, 0px); }
 

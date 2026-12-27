@@ -11,8 +11,9 @@ export interface DashboardLayoutProps extends React.HTMLAttributes<HTMLDivElemen
   /** A bar under the content for a screen's main action. Clears the home indicator. */
   bottomBar?: React.ReactNode
   /**
-   * Width at which the sidebar appears. `tablet` (default) shows it from 720px;
-   * `desktop` holds it back until 1100px. Below that, only the top bar shows.
+   * Width at which the sidebar appears: `tablet` from 720px, `desktop` from 1100px.
+   * Below that it is hidden, so give people another way to navigate. Defaults to `tablet`
+   * when `tabs` is set; without `tabs` the sidebar shows at every width.
    */
   sidebarFrom?: DashboardSidebarFrom
   /** Props for the scrolling content region, e.g. `id` and `role="tabpanel"`. */
@@ -24,7 +25,7 @@ export default function DashboardLayout({
   topbar,
   tabs,
   bottomBar,
-  sidebarFrom = 'tablet',
+  sidebarFrom = tabs ? 'tablet' : undefined,
   contentProps = {},
   className = '',
   children,
@@ -34,7 +35,7 @@ export default function DashboardLayout({
   return (
     <div
       className={[styles.layout, className].filter(Boolean).join(' ')}
-      data-sidebar-from={sidebarFrom}
+      data-sidebar-from={sidebarFrom ?? 'always'}
       {...props}
     >
       <div className={styles.sidebarSlot}>{sidebar}</div>
