@@ -53,6 +53,8 @@ Then add the export to the parent level's `index.ts` and to `src/index.ts`.
 
 3. **Close on merge** — the PR description must include `Closes #123` so the issue auto-closes when the PR merges.
 
+4. **Keep the PR reviewable: at most 400 changed lines, added plus deleted, in at most 20 files.** Tests count. Lockfiles, generated files, whole-file deletions, plain moves and unchanged handbook kit files do not. Formatting goes in its own PR. Plan the split in the issue, and branch each PR from `main` when you can. CI fails a larger PR (`pr-size.yml`; PRs already open on 2026-12-27 are exempt). If it cannot be split, say why under Size in the PR and add the label `oversize`; past 1,000 counted lines, ask the owner first. How to measure, split and merge a stack: [Workflow](https://qiheme.github.io/handbook/#/standards/workflow).
+
 If you are asked to implement something and no issue exists, create one before touching any code.
 
 ---
