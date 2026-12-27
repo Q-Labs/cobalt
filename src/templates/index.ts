@@ -1,5 +1,5 @@
 export { default as DashboardLayout } from './DashboardLayout'
-export type { DashboardLayoutProps } from './DashboardLayout'
+export type { DashboardLayoutProps, DashboardSidebarFrom } from './DashboardLayout'
 
 export { default as PortfolioLayout } from './PortfolioLayout'
 export type { PortfolioLayoutProps } from './PortfolioLayout'

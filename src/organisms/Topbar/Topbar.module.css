@@ -30,3 +30,8 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* Phone: tighter side padding to match the 16px page margin. */
+@media (max-width: 719.98px) {
+  .topbar { padding: var(--space-3) var(--space-4); }
+}
