@@ -118,15 +118,17 @@ npm run build-storybook # static output → storybook-static/
 
 The package is published to **GitHub Packages** as `@q-labs/cobalt` using [Changesets](https://github.com/changesets/changesets).
 
-### As a contributor — add a changeset to your PR
+### As a contributor — bump the version in your PR
 
-Every PR that changes component behaviour, API, or tokens must include a changeset file. Run this inside the repo:
+Every PR that changes shipped files must bump the version itself. There is no separate version PR. Run this inside the repo:
 
 ```bash
-npx changeset
+npx changeset             # pick patch / minor / major, write a short human-readable summary
+npm run version-packages  # apply it: package.json, CHANGELOG.md, README stats
+npm run check:version     # what CI runs, against origin/main
 ```
 
-The CLI prompts you to pick `patch` / `minor` / `major` and write a short human-readable summary. It creates a file like `.changeset/fuzzy-cat-drinks.md` — commit it with your PR. A PR with no changeset file will not trigger a version bump or publish when merged.
+Commit the result. `version-packages` deletes the `.changeset/*.md` file it applied, so none should be left in the PR.
 
 | Bump type | When to use |
 |---|---|
@@ -134,12 +136,29 @@ The CLI prompts you to pick `patch` / `minor` / `major` and write a short human-
 | `minor` | New components or props, backwards-compatible additions |
 | `major` | Removed/renamed exports, breaking prop changes, token renames |
 
+### What the `Version Check` job enforces
+
+`scripts/check-version.mjs` compares the PR with its base branch. It fails when:
+
+- the version is older than the base branch's
+- the version is unchanged but shipped files changed: `src/**` (not tests or stories), `vite.config.ts`, `scripts/build-css-bundle.mjs`, or any `package.json` field except `version`, `scripts` and `devDependencies`
+- the version is newer but `CHANGELOG.md` has no entry for it
+- a `.changeset/*.md` file is left over
+
+PRs that ship nothing (docs, CI, tests, stories) keep the current version.
+
+### When another release merges first
+
+Your version is now taken, and `CHANGELOG.md` conflicts. Bump again on top of the new version:
+
+1. Merge `main`. In the conflicts, take `main`'s `CHANGELOG.md`, README stats table and `version` in `package.json`. Keep your other `package.json` changes.
+2. If you added a component, run `npm run gen:exports`.
+3. Run `npx changeset` and `npm run version-packages` again.
+
 ### How the release pipeline works
 
-1. Your PR (with `.changeset/*.md`) merges to `main`.
-2. The `changeset.yml` workflow detects pending changesets and opens (or updates) a **"Version Packages" PR** that bumps `package.json`, appends to `CHANGELOG.md` and refreshes the README stats table.
-3. The team merges the "Version Packages" PR.
-4. The workflow runs again — no pending changesets remain, so it runs `npm run release` and publishes to GitHub Packages automatically.
+1. Your PR, with its version bump, merges to `main`.
+2. The `changeset.yml` workflow runs the version check again, then `npm run release`. That publishes the new version to GitHub Packages, tags it and creates the GitHub Release. If the version is already published, it does nothing.
 
 ### For consumers
 
@@ -164,4 +183,4 @@ import '@q-labs/cobalt/styles.css'
 
 ## Self-Updating README
 
-`scripts/readme-stats.mjs` counts the components, reads the version from `package.json` and rewrites the README stats table. It runs inside `npm run version-packages`, so the "Version Packages" PR carries the new table. Nothing pushes to `main` directly, because `main` only accepts pull requests. Never manually edit the auto-generated section between `<!-- STATS:START -->` and `<!-- STATS:END -->`.
+`scripts/readme-stats.mjs` counts the components, reads the version from `package.json` and rewrites the README stats table. It runs inside `npm run version-packages`, so the PR that bumps the version carries the new table. Nothing pushes to `main` directly, because `main` only accepts pull requests. Never manually edit the auto-generated section between `<!-- STATS:START -->` and `<!-- STATS:END -->`.
