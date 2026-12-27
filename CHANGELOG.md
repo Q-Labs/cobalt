@@ -1,5 +1,11 @@
 # @q-labs/cobalt
 
+## 0.8.0
+
+### Minor Changes
+
+- 74b7754: Adds the warm tokens for "happening now": `--warm-default`, `--warm-text`, `--warm-subtle` and `--text-on-warm`, in both themes, on a new `--amber-*` primitive ramp. Warm text is 4.5:1 or better on every surface; a new token test checks it. Warm never means a warning.
+
 ## 0.7.0
 
 ### Minor Changes

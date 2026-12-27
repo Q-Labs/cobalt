@@ -61,6 +61,13 @@
   --silver-900: #0F172A;
 
   /* Off-white / Cream */
+  /* Amber — the warm ramp, for "happening now" */
+  --amber-200: #F3C77A;
+  --amber-400: #E8A33D;
+  --amber-700: #B45309;
+  --amber-800: #8A4B08;
+  --amber-950: #1A1206;
+
   --white:     #FFFFFF;
   --off-white: #F7F8FA;
   --cream:     #F0F2F5;
@@ -206,6 +213,13 @@
   --status-neutral: var(--silver-400);
   --status-offline: var(--black-400);
 
+  /* Warm: something is happening now (boarding, a live disruption, a shared arrival).
+     Never use it to mean a warning; that is --status-warning. */
+  --warm-default: var(--amber-400);
+  --warm-text:    var(--amber-200);
+  --warm-subtle:  rgba(232, 163, 61, 0.14);
+  --text-on-warm: var(--amber-950);
+
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.6);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45), 0 2px 4px rgba(0, 0, 0, 0.5);
@@ -268,6 +282,11 @@
   --status-info:    var(--cobalt-500);
   --status-neutral: var(--silver-500);
   --status-offline: var(--silver-300);
+
+  --warm-default: var(--amber-700);
+  --warm-text:    var(--amber-800);
+  --warm-subtle:  rgba(180, 83, 9, 0.10);
+  --text-on-warm: var(--white);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.06);
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.05);
