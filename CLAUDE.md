@@ -75,6 +75,7 @@ project/         The Quincy OS design handoff. Reference only, never shipped
 | Test & Coverage | every push and PR | typecheck → coverage → library build |
 | Storybook Build | every push and PR | Storybook builds, and every asset it links to exists |
 | Version Check | every PR | The version matches what changed. See [Versions and releases](#versions-and-releases) |
+| PR size | every PR | At most 400 changed lines in 20 files. See [Commits and PRs](#5-commits-and-prs) |
 
 Coverage is a hard floor: **100% lines, branches, functions and statements.** Every check must be green before a merge. There is no lint step and there are no git hooks yet, so run the typecheck and coverage yourself before you push.
 
@@ -122,6 +123,7 @@ Then export it from the level's `index.ts` and from `src/index.ts`, and run `npm
 
 - **Conventional commits**: `type(scope): description (#issue)`. Types: `feat`, `fix`, `test`, `refactor`, `docs`, `chore`, `ci`. The PR title follows the same form.
 - The PR body follows `.github/PULL_REQUEST_TEMPLATE.md`, including **evidence it works at runtime**: what you ran in Storybook or a browser, and what you saw. Green CI is not evidence.
+- **Keep the PR reviewable: at most 400 changed lines, added plus deleted, in at most 20 files.** Tests count. Lockfiles, generated files, whole-file deletions, plain moves and unchanged handbook kit files do not. Formatting goes in its own PR. Plan the split in the issue, and branch each PR from `main` when you can. CI fails a larger PR (`pr-size.yml`; PRs already open on 2026-12-27 are exempt). If it cannot be split, say why under Size in the PR and add the label `oversize`; past 1,000 counted lines, ask the owner first. How to measure, split and merge a stack: [Workflow](https://qiheme.github.io/handbook/#/standards/workflow).
 - **Docs parity.** A PR that changes behaviour, structure, setup or conventions updates `README.md` and this file in the same PR.
 - **No new dependency without discussion.** Open an issue first.
 - **Say what you did not do.** Skipped steps, failing tests and unverified claims are reported, not hidden.

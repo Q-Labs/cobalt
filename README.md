@@ -154,6 +154,8 @@ npm run build            # Library build → dist/
 npm run build-storybook  # Static Storybook → storybook-static/
 ```
 
+CI fails a pull request over 400 changed lines or 20 files. If it can't be split, say why in the PR and add the `oversize` label.
+
 ## Publishing
 
 Each PR that changes the package bumps its own version, and merging it publishes. See [CLAUDE.md](./CLAUDE.md) for the contributor workflow.

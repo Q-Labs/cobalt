@@ -25,6 +25,10 @@
 - [ ] Storybook builds without errors
 - [ ] `npm run check:version` passes (version bumped if shipped files changed)
 
+## Size
+
+<!-- Counted lines and files. The limit is 400 lines and 20 files. Over it: why it cannot be split, and which files to read first. Name the command behind any generated file you left out. -->
+
 ## Visual review
 
 <!-- Link to Storybook story, or screenshot showing the component in dark + light mode -->
