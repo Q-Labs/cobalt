@@ -45,15 +45,24 @@ const isHidden = (node: HTMLElement, container: HTMLElement) => {
   return false
 }
 
+const isRadio = (node: HTMLElement): node is HTMLInputElement => node instanceof HTMLInputElement && node.type === 'radio'
+
 /**
  * Controls in Tab order: a roving `tabIndex={-1}` option is focusable but not a Tab stop,
  * and a hidden or disabled control can't take focus at all. `:disabled` also catches a
  * control inside a disabled fieldset, which the `[disabled]` attribute check misses.
+ * A native radio group is one Tab stop: the focused radio, else the checked one. With
+ * neither, every radio stays, because Tab enters at the first and Shift+Tab at the last.
  */
 const focusablesIn = (el: HTMLElement) =>
-  Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (node) => isTabStop(node) && !node.matches(':disabled') && !isHidden(node, el),
-  )
+  Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE))
+    .filter((node) => isTabStop(node) && !node.matches(':disabled') && !isHidden(node, el))
+    .filter((node, _, nodes) => {
+      if (!isRadio(node) || !node.name) return true
+      const group = nodes.filter(isRadio).filter((radio) => radio.name === node.name && radio.form === node.form)
+      const stop = group.find((radio) => radio === document.activeElement) ?? group.find((radio) => radio.checked)
+      return !stop || stop === node
+    })
 
 /**
  * Open modals, oldest first. Only the last one answers Escape, so a nested dialog closes alone.
