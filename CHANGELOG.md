@@ -1,5 +1,11 @@
 # @q-labs/cobalt
 
+## 0.5.1
+
+### Patch Changes
+
+- Fix `Modal` letting Tab leave the dialog when its last control is a native radio group. A radio group now counts as one Tab stop, and focus lands on the checked radio.
+
 ## 0.5.0
 
 ### Minor Changes
