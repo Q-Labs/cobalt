@@ -34,5 +34,14 @@ export type { ExperienceRoleProps } from './ExperienceRole'
 export { default as EducationEntry } from './EducationEntry'
 export type { EducationEntryProps } from './EducationEntry'
 
+export { default as SegmentedControl } from './SegmentedControl'
+export type { SegmentedControlProps, SegmentedOption, SegmentedControlSize } from './SegmentedControl'
+
+export { default as Toast } from './Toast'
+export type { ToastProps, ToastVariant } from './Toast'
+
+export { default as Banner } from './Banner'
+export type { BannerProps, BannerTone } from './Banner'
+
 export { default as TabStrip } from './TabStrip'
 export type { TabStripProps, TabStripItem } from './TabStrip'

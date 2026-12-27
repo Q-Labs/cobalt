@@ -115,12 +115,12 @@ Reach for `<CobaltProvider>` only inside a React island that needs to override t
 <!-- STATS:START -->
 | Metric | Value |
 |---|---|
-| Version | `v0.2.0` |
-| Total components | 42 |
+| Version | `v0.8.1` |
+| Total components | 52 |
 | Typography | 5 |
-| Atoms | 11 |
-| Molecules | 12 |
-| Organisms | 10 |
+| Atoms | 17 |
+| Molecules | 15 |
+| Organisms | 11 |
 | Templates | 4 |
 | Test coverage | 100% |
 <!-- STATS:END -->
@@ -154,7 +154,7 @@ npm run build-storybook  # Static Storybook → storybook-static/
 
 ## Publishing
 
-Releases are managed by Changesets. See [CLAUDE.md](./CLAUDE.md) for the contributor workflow.
+Each PR that changes the package bumps its own version, and merging it publishes. See [CLAUDE.md](./CLAUDE.md) for the contributor workflow.
 
 ---
 
@@ -166,7 +166,18 @@ Import tokens directly for custom integrations:
 @import '@q-labs/cobalt/tokens';
 ```
 
-Token categories: color primitives (`--cobalt-*`, `--black-*`, `--crimson-*`, `--silver-*`), semantic colors (`--bg-base`, `--text-primary`, `--accent-default`), typography scale, spacing, border radius.
+Token categories: color primitives (`--cobalt-*`, `--black-*`, `--crimson-*`, `--silver-*`, `--amber-*`), semantic colors (`--bg-base`, `--text-primary`, `--accent-default`), typography scale, spacing, border radius.
+
+### Warm: "happening now"
+
+| Token | Use | Dark | Light |
+|---|---|---|---|
+| `--warm-default` | Fills, dots and bars for a live state | `#E8A33D` | `#B45309` |
+| `--warm-text` | Warm text on any surface (4.5:1 or better) | `#F3C77A` | `#8A4B08` |
+| `--warm-subtle` | Tinted background behind warm text | amber at 14% | amber at 10% |
+| `--text-on-warm` | Text on a `--warm-default` fill | `#1A1206` | white |
+
+Warm means something is happening now: boarding, a live disruption, a shared arrival. It never means a warning; use `--status-warning` for that. Contrast is checked in `src/tokens/tokens.test.ts`.
 
 ---
 
