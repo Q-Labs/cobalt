@@ -41,3 +41,8 @@
     transition: none;
   }
 }
+
+/* Touch layouts: 16px text so iOS Safari does not zoom on focus. */
+@media (max-width: 1099.98px) {
+  .textarea { font-size: var(--text-base); }
+}

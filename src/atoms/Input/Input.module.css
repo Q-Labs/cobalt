@@ -26,3 +26,8 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Touch layouts: 44px tall, and 16px text so iOS Safari does not zoom on focus. */
+@media (max-width: 1099.98px) {
+  .input { height: 44px; font-size: var(--text-base); }
+}
