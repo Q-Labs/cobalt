@@ -30,8 +30,18 @@ describe('DashboardLayout', () => {
     expect(container.firstChild).toHaveClass('layout', 'extra')
   })
 
-  it('shows the sidebar from 720px by default', () => {
+  it('keeps the sidebar at every width by default, so an existing app never loses its navigation', () => {
     const { container } = render(<DashboardLayout sidebar={<nav />} topbar={<div />} />)
+    expect(container.firstChild).toHaveAttribute('data-sidebar-from', 'always')
+  })
+
+  it('shows the sidebar from 720px when tabs replace it on phones', () => {
+    const { container } = render(<DashboardLayout sidebar={<nav />} topbar={<div />} tabs={<div />} />)
+    expect(container.firstChild).toHaveAttribute('data-sidebar-from', 'tablet')
+  })
+
+  it('shows the sidebar from 720px without tabs when asked to', () => {
+    const { container } = render(<DashboardLayout sidebar={<nav />} topbar={<div />} sidebarFrom="tablet" />)
     expect(container.firstChild).toHaveAttribute('data-sidebar-from', 'tablet')
   })
 
@@ -40,7 +50,7 @@ describe('DashboardLayout', () => {
     expect(container.firstChild).toHaveAttribute('data-sidebar-from', 'desktop')
   })
 
-  it('puts the sidebar in a slot that phone widths hide', () => {
+  it('puts the sidebar in a slot that narrow widths can hide', () => {
     render(<DashboardLayout sidebar={<nav data-testid="sidebar" />} topbar={<div />} />)
     expect(screen.getByTestId('sidebar').parentElement).toHaveClass('sidebarSlot')
   })
@@ -95,6 +105,14 @@ describe('DashboardLayout', () => {
     it('switches layout at 720px and 1100px', () => {
       expect(css).toMatch(/@media \(max-width: 719\.98px\)/)
       expect(css).toMatch(/@media \(max-width: 1099\.98px\)/)
+    })
+
+    it('hides the sidebar only for a layout that opted in', () => {
+      const hidden = [...css.matchAll(/^\s*([^\n{]*\.sidebarSlot)\s*\{\s*display: none/gm)].map((match) => match[1])
+      expect(hidden).toEqual([
+        ".layout[data-sidebar-from='tablet'] > .sidebarSlot",
+        ".layout[data-sidebar-from='desktop'] > .sidebarSlot",
+      ])
     })
 
     it('clears the notch and the home indicator', () => {
