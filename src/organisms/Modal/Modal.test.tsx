@@ -507,6 +507,72 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
   })
 
+  describe('with a native radio group, which is one Tab stop', () => {
+    const renderRadios = (checked?: string) => {
+      render(
+        <Modal open onClose={vi.fn()} title="T">
+          <button>Before</button>
+          {['Low', 'Medium', 'High'].map((label) => (
+            <input key={label} type="radio" name="priority" aria-label={label} defaultChecked={label === checked} />
+          ))}
+        </Modal>,
+      )
+      return { close: screen.getByRole('button', { name: 'Close' }), radio: (name: string) => screen.getByRole('radio', { name }) }
+    }
+
+    it('wraps Tab from the checked radio, and Shift+Tab back to it', () => {
+      const { close, radio } = renderRadios('Low')
+      radio('Low').focus()
+      fireEvent.keyDown(radio('Low'), { key: 'Tab' })
+      expect(close).toHaveFocus()
+      fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+      expect(radio('Low')).toHaveFocus()
+    })
+
+    it('wraps Tab from any radio when none is checked, and Shift+Tab back to the last', () => {
+      const { close, radio } = renderRadios()
+      radio('Low').focus()
+      fireEvent.keyDown(radio('Low'), { key: 'Tab' })
+      expect(close).toHaveFocus()
+      fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+      expect(radio('High')).toHaveFocus()
+    })
+
+    it('starts on the checked radio when the group comes first', () => {
+      render(
+        <Modal open onClose={vi.fn()} title="T">
+          <input type="radio" name="priority" aria-label="Low" />
+          <input type="radio" name="priority" aria-label="High" defaultChecked />
+        </Modal>,
+      )
+      expect(screen.getByRole('radio', { name: 'High' })).toHaveFocus()
+    })
+
+    it('keeps radios with no name, another name or another form as their own Tab stops', () => {
+      render(
+        <Modal open onClose={vi.fn()} title="T">
+          <input type="radio" aria-label="Unnamed checked" defaultChecked />
+          <input type="radio" name="size" aria-label="Size" defaultChecked />
+          <form>
+            <input type="radio" name="priority" aria-label="In a form" defaultChecked />
+          </form>
+          <input type="radio" name="priority" aria-label="Outside the form" />
+          <input type="radio" aria-label="Unnamed" />
+        </Modal>,
+      )
+      const close = screen.getByRole('button', { name: 'Close' })
+      const outside = screen.getByRole('radio', { name: 'Outside the form' })
+      const unnamed = screen.getByRole('radio', { name: 'Unnamed' })
+      close.focus()
+      fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+      expect(unnamed).toHaveFocus()
+      unnamed.remove()
+      close.focus()
+      fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+      expect(outside).toHaveFocus()
+    })
+  })
+
   it('leaves elements that were already inert alone on close', () => {
     const outside = document.createElement('div')
     outside.setAttribute('inert', '')
