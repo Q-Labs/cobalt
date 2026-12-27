@@ -26,3 +26,8 @@ export const Typing: Story = {
     await expect(input).toHaveValue('cloud129.dev')
   },
 }
+
+/** Under 1100px wide the field is 44px tall with 16px text, so iOS Safari does not zoom on focus. */
+export const TouchLayout: Story = {
+  args: { placeholder: 'Resize under 1100px to see 44px / 16px' },
+}
