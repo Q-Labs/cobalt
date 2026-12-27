@@ -1,0 +1,28 @@
+name: Version
+
+# Separate from ci.yml, which also runs on push: a job skipped there would count as a passing check.
+on:
+  pull_request:
+    # `edited` covers a PR that is moved to another base branch.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Version is newer than the base branch
+        run: node scripts/check-version.mjs "origin/$BASE_REF"
+        env:
+          BASE_REF: ${{ github.base_ref }}

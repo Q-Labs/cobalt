@@ -1,4 +1,4 @@
-name: Changesets
+name: Release
 
 on:
   push:
@@ -10,12 +10,11 @@ concurrency:
 
 jobs:
   release:
-    name: Version or Publish
+    name: Publish
     runs-on: ubuntu-latest
     permissions:
       contents: write
       packages: write
-      pull-requests: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,6 +27,13 @@ jobs:
           scope: '@q-labs'
           cache: 'npm'
 
+      # Two PRs can each pass their own check with the same version. Without this, the second one
+      # would merge and `changeset publish` would skip it without an error.
+      - name: Version is newer than the previous commit's
+        run: node scripts/check-version.mjs "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.before }}
+
       - run: npm ci
 
       - name: Type check
@@ -36,7 +42,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Create Version PR or Publish
+      - name: Publish, tag and create the GitHub Release
         uses: changesets/action@v1
         with:
           publish: npm run release
