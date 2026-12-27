@@ -14,7 +14,7 @@ export interface ModalProps {
   children?: React.ReactNode
   /** Buttons along the bottom, right-aligned. */
   footer?: React.ReactNode
-  /** `responsive` is a dialog on wide screens and a bottom sheet under 640px. */
+  /** `responsive` is a dialog on wide screens and a bottom sheet under 720px. */
   variant?: ModalVariant
   closeOnScrim?: boolean
   closeLabel?: string
