@@ -8,6 +8,8 @@
 
 Dark-first. Cobalt and crimson. Space Grotesk / DM Sans / JetBrains Mono.
 
+> **Beta.** Until 1.0.0, any minor release (0.8 to 0.9) can include breaking changes. Read the [changelog](./CHANGELOG.md) before you upgrade: breaking entries from here on start with "Breaking:". From 1.0.0, breaking changes will only come in major releases.
+
 ---
 
 ## Install

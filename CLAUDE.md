@@ -132,9 +132,29 @@ Commit the result. `version-packages` deletes the `.changeset/*.md` file it appl
 
 | Bump type | When to use |
 |---|---|
-| `patch` | Bug fixes, internal refactors with no API change |
-| `minor` | New components or props, backwards-compatible additions |
-| `major` | Removed/renamed exports, breaking prop changes, token renames |
+| `patch` | Bug fixes and internal refactors. An app sees no change apart from the bug being gone |
+| `minor` | New components or props, and any visible style change, accessibility fixes included. In beta (0.x), breaking changes too |
+| `major` | Breaking changes, from 1.0.0 on |
+
+### Breaking changes
+
+**A change is breaking if an app that upgrades without changing its own code stops compiling, loses a function, or needs layout fixes.** Removed or renamed exports, props and tokens are breaking. So is a new default that hides or moves something people use.
+
+**Cobalt is in beta until 1.0.0.** Breaking changes are fine now, because the design is still settling and few apps use it. From 1.0.0 the rules get strict.
+
+| | Beta (0.x) | From 1.0.0 |
+| --- | --- | --- |
+| Is a breaking change allowed? | Yes, when it makes the library better | Only when a new prop with the old default cannot do the job |
+| Version bump | Minor | Major |
+| Changelog entry | Starts with "Breaking:", says who is affected and what to change | The same |
+| Removing an export, prop or token | Allowed at once | Mark it `@deprecated`, name its replacement, and keep it for at least one minor release first |
+
+Two rules hold in both stages:
+
+1. **A breaking change is never a patch.** `^` ranges install patches without asking. In beta they do not cross a minor version, so an app has to choose the upgrade.
+2. **A visible style change is at least a minor, even when it fixes accessibility.** Colours, sizes and breakpoints can upset an app's own layout.
+
+This is [D41 in the handbook](https://github.com/qiheme/handbook/blob/HEAD/blueprints/library.md#breaking-changes).
 
 ### What the `Version Check` job enforces
 
