@@ -115,7 +115,7 @@ Reach for `<CobaltProvider>` only inside a React island that needs to override t
 <!-- STATS:START -->
 | Metric | Value |
 |---|---|
-| Version | `v0.5.0` |
+| Version | `v0.5.1` |
 | Total components | 49 |
 | Typography | 5 |
 | Atoms | 15 |
