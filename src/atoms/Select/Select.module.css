@@ -61,3 +61,8 @@
     transition: none;
   }
 }
+
+/* Touch layouts: 44px tall, and 16px text so iOS Safari does not zoom on focus. */
+@media (max-width: 1099.98px) {
+  .select { height: 44px; font-size: var(--text-base); }
+}

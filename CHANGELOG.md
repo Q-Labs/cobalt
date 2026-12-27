@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- a4f778a: Adds `Banner` (info, warning, danger, ok, unknown; danger is `role="alert"`, the rest `role="status"`; optional action), `Stepper` (“One fewer” / “One more” 44px buttons around a polite live value, with min, max and step), and `Checkbox` (a native checkbox where the whole row, 44px or taller, is the target). Badge gains an `unknown` variant with a dashed outline and its own icon. Modal's `responsive` variant now becomes a bottom sheet under 720px (was 640px) to match the layout breakpoint, and sheets clear the home indicator and use `92dvh`.
+- 5a61e96: Touch sizes under 1100px wide. Button `md` (the default) is 44px tall (was 36px); Button `sm` keeps its 28px look but gets a 44px tap area; `lg` was already 44px. Input and Select are 44px tall (was 40px) with 16px text (was 14px), and Textarea text is 16px (was 14px), so iOS Safari does not zoom the page when a field takes focus. From 1100px wide nothing changes from 0.4.0.
 
 ## 0.5.1
 
