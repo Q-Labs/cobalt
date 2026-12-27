@@ -285,7 +285,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "check:version": "node scripts/check-version.mjs",
+    "version-packages": "changeset version && node scripts/readme-stats.mjs",
     "release": "npm run build && changeset publish"
   },
   "peerDependencies": {
