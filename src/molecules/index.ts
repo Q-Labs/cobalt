@@ -42,3 +42,6 @@ export type { ToastProps, ToastVariant } from './Toast'
 
 export { default as Banner } from './Banner'
 export type { BannerProps, BannerTone } from './Banner'
+
+export { default as TabStrip } from './TabStrip'
+export type { TabStripProps, TabStripItem } from './TabStrip'

@@ -1,6 +1,6 @@
 {
   "name": "@q-labs/cobalt",
-  "version": "0.8.1",
+  "version": "0.9.0",
   "description": "Cobalt — React component library for the Quincy OS design system by Cloud129 Technologies",
   "type": "module",
   "main": "./dist/cjs/index.cjs",
@@ -156,6 +156,11 @@
       "types": "./dist/esm/molecules/StatItem/StatItem.d.ts",
       "import": "./dist/esm/molecules/StatItem/StatItem.js",
       "require": "./dist/cjs/molecules/StatItem/StatItem.cjs"
+    },
+    "./TabStrip": {
+      "types": "./dist/esm/molecules/TabStrip/TabStrip.d.ts",
+      "import": "./dist/esm/molecules/TabStrip/TabStrip.js",
+      "require": "./dist/cjs/molecules/TabStrip/TabStrip.cjs"
     },
     "./TimelineItem": {
       "types": "./dist/esm/molecules/TimelineItem/TimelineItem.d.ts",

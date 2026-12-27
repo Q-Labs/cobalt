@@ -1,5 +1,11 @@
 # @q-labs/cobalt
 
+## 0.9.0
+
+### Minor Changes
+
+- f8b854b: DashboardLayout works on phones. Under 720px the sidebar hides if you pass `tabs` or set `sidebarFrom`; otherwise it stays, as before. The top bar clears the notch, and the content clears the home indicator. New props: `tabs` (a strip under the top bar), `bottomBar` (a main-action bar), `sidebarFrom` (`tablet` shows the sidebar from 720px, the default with `tabs`; `desktop` holds it back until 1100px) and `contentProps`. The shell is now sized with `100dvh`. Adds `TabStrip`, a sideways-scrolling tablist with arrow-key, Home and End navigation and 44px tabs. Topbar uses 16px side padding under 720px.
+
 ## 0.8.1
 
 ### Patch Changes

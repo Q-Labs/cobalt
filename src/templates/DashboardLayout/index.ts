@@ -1,2 +1,2 @@
 export { default } from './DashboardLayout'
-export type { DashboardLayoutProps } from './DashboardLayout'
+export type { DashboardLayoutProps, DashboardSidebarFrom } from './DashboardLayout'
