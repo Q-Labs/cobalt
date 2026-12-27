@@ -1,5 +1,11 @@
 # @q-labs/cobalt
 
+## 0.5.0
+
+### Minor Changes
+
+- 8b448d3: Add seven components: `Textarea`, `Select`, `Chip` and `Skeleton` (atoms), `SegmentedControl` and `Toast` (molecules), and `Modal` with `dialog`, `sheet` and `responsive` variants (organism). All built from existing tokens, with keyboard and screen-reader support.
+
 ## 0.4.0
 
 ### Minor Changes
