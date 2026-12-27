@@ -1,6 +1,6 @@
 {
   "name": "@q-labs/cobalt",
-  "version": "0.4.0",
+  "version": "0.8.0",
   "description": "Cobalt — React component library for the Quincy OS design system by Cloud129 Technologies",
   "type": "module",
   "main": "./dist/cjs/index.cjs",
@@ -26,6 +26,16 @@
       "types": "./dist/esm/atoms/Button/Button.d.ts",
       "import": "./dist/esm/atoms/Button/Button.js",
       "require": "./dist/cjs/atoms/Button/Button.cjs"
+    },
+    "./Checkbox": {
+      "types": "./dist/esm/atoms/Checkbox/Checkbox.d.ts",
+      "import": "./dist/esm/atoms/Checkbox/Checkbox.js",
+      "require": "./dist/cjs/atoms/Checkbox/Checkbox.cjs"
+    },
+    "./Chip": {
+      "types": "./dist/esm/atoms/Chip/Chip.d.ts",
+      "import": "./dist/esm/atoms/Chip/Chip.js",
+      "require": "./dist/cjs/atoms/Chip/Chip.cjs"
     },
     "./Divider": {
       "types": "./dist/esm/atoms/Divider/Divider.d.ts",
@@ -57,15 +67,40 @@
       "import": "./dist/esm/atoms/ProgressMini/ProgressMini.js",
       "require": "./dist/cjs/atoms/ProgressMini/ProgressMini.cjs"
     },
+    "./Select": {
+      "types": "./dist/esm/atoms/Select/Select.d.ts",
+      "import": "./dist/esm/atoms/Select/Select.js",
+      "require": "./dist/cjs/atoms/Select/Select.cjs"
+    },
+    "./Skeleton": {
+      "types": "./dist/esm/atoms/Skeleton/Skeleton.d.ts",
+      "import": "./dist/esm/atoms/Skeleton/Skeleton.js",
+      "require": "./dist/cjs/atoms/Skeleton/Skeleton.cjs"
+    },
     "./StatusDot": {
       "types": "./dist/esm/atoms/StatusDot/StatusDot.d.ts",
       "import": "./dist/esm/atoms/StatusDot/StatusDot.js",
       "require": "./dist/cjs/atoms/StatusDot/StatusDot.cjs"
     },
+    "./Stepper": {
+      "types": "./dist/esm/atoms/Stepper/Stepper.d.ts",
+      "import": "./dist/esm/atoms/Stepper/Stepper.js",
+      "require": "./dist/cjs/atoms/Stepper/Stepper.cjs"
+    },
     "./Tag": {
       "types": "./dist/esm/atoms/Tag/Tag.d.ts",
       "import": "./dist/esm/atoms/Tag/Tag.js",
       "require": "./dist/cjs/atoms/Tag/Tag.cjs"
+    },
+    "./Textarea": {
+      "types": "./dist/esm/atoms/Textarea/Textarea.d.ts",
+      "import": "./dist/esm/atoms/Textarea/Textarea.js",
+      "require": "./dist/cjs/atoms/Textarea/Textarea.cjs"
+    },
+    "./Banner": {
+      "types": "./dist/esm/molecules/Banner/Banner.d.ts",
+      "import": "./dist/esm/molecules/Banner/Banner.js",
+      "require": "./dist/cjs/molecules/Banner/Banner.cjs"
     },
     "./ContactItem": {
       "types": "./dist/esm/molecules/ContactItem/ContactItem.d.ts",
@@ -102,6 +137,11 @@
       "import": "./dist/esm/molecules/QuickStatRow/QuickStatRow.js",
       "require": "./dist/cjs/molecules/QuickStatRow/QuickStatRow.cjs"
     },
+    "./SegmentedControl": {
+      "types": "./dist/esm/molecules/SegmentedControl/SegmentedControl.d.ts",
+      "import": "./dist/esm/molecules/SegmentedControl/SegmentedControl.js",
+      "require": "./dist/cjs/molecules/SegmentedControl/SegmentedControl.cjs"
+    },
     "./SignalItem": {
       "types": "./dist/esm/molecules/SignalItem/SignalItem.d.ts",
       "import": "./dist/esm/molecules/SignalItem/SignalItem.js",
@@ -121,6 +161,11 @@
       "types": "./dist/esm/molecules/TimelineItem/TimelineItem.d.ts",
       "import": "./dist/esm/molecules/TimelineItem/TimelineItem.js",
       "require": "./dist/cjs/molecules/TimelineItem/TimelineItem.cjs"
+    },
+    "./Toast": {
+      "types": "./dist/esm/molecules/Toast/Toast.d.ts",
+      "import": "./dist/esm/molecules/Toast/Toast.js",
+      "require": "./dist/cjs/molecules/Toast/Toast.cjs"
     },
     "./UserBlock": {
       "types": "./dist/esm/molecules/UserBlock/UserBlock.d.ts",
@@ -146,6 +191,11 @@
       "types": "./dist/esm/organisms/Hero/Hero.d.ts",
       "import": "./dist/esm/organisms/Hero/Hero.js",
       "require": "./dist/cjs/organisms/Hero/Hero.cjs"
+    },
+    "./Modal": {
+      "types": "./dist/esm/organisms/Modal/Modal.d.ts",
+      "import": "./dist/esm/organisms/Modal/Modal.js",
+      "require": "./dist/cjs/organisms/Modal/Modal.cjs"
     },
     "./ProjectCard": {
       "types": "./dist/esm/organisms/ProjectCard/ProjectCard.d.ts",
@@ -250,7 +300,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "check:version": "node scripts/check-version.mjs",
+    "version-packages": "changeset version && node scripts/readme-stats.mjs",
     "release": "npm run build && changeset publish"
   },
   "peerDependencies": {
