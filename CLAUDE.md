@@ -208,7 +208,7 @@ Where this repo differs from the [handbook](https://qiheme.github.io/handbook/).
 | | JSDoc on every export, enforced by `eslint-plugin-jsdoc` | 5 of 138 exports have it. Add it to anything you write or change | Not done yet | #75 |
 | | A `verify` skill for proving a change at runtime | None. Use Storybook and a browser | Not done yet | #37 |
 | | `AGENTS.md` and Copilot's file point here | No `AGENTS.md`, and Copilot's file is a copy | Not done yet | #44 |
-| | Issue forms and Dependabot | Neither | Not done yet | #36, #49 |
+| | Issue forms | None | Not done yet | #36 |
 | | A modal is a `<dialog>`; themes declare `color-scheme`; no `@import` in the shipped CSS | Not met | Not done yet | #59, #60 |
 
 ## 7. Environment gotchas
