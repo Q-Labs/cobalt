@@ -374,6 +374,17 @@ describe('Modal', () => {
     expect(screen.getByRole('radio', { name: 'High' })).toHaveFocus()
   })
 
+  it('starts on an editable region, unless it opts out of Tab', () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <div contentEditable suppressContentEditableWarning tabIndex={-1} aria-label="Skipped" />
+        <div contentEditable suppressContentEditableWarning aria-label="Notes" />
+        <button>After</button>
+      </Modal>,
+    )
+    expect(screen.getByLabelText('Notes')).toHaveFocus()
+  })
+
   it('starts on the first radio of a group when none is checked', () => {
     render(
       <Modal open onClose={vi.fn()} title="T">
