@@ -28,10 +28,11 @@ const SKIPPED_RADIO = 'input[type="radio"]:not(:checked, :indeterminate)'
 /**
  * Focuses the first Tab stop in the content, or the close button when there is none.
  * It tries each element and lets the browser decide: focus does not stick to a hidden or disabled one.
+ * The `tabindex` attribute is read, not the property, which is -1 for an editable region that Tab does reach.
  */
 function focusFirstControl(dialog: HTMLDialogElement, close: HTMLButtonElement) {
   for (const el of dialog.querySelectorAll<HTMLElement>('*')) {
-    if (el === close || el.tabIndex < 0 || el.matches(SKIPPED_RADIO)) continue
+    if (el === close || el.matches(`[tabindex^="-"], ${SKIPPED_RADIO}`)) continue
     el.focus()
     if (document.activeElement === el) return
   }
