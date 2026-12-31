@@ -49,7 +49,8 @@ export const Dialog: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Open' }))
     const body = within(canvasElement.ownerDocument.body)
     await expect(body.getByRole('dialog', { name: 'Add to Holiday 2026' })).toBeInTheDocument()
-    await userEvent.keyboard('{Escape}')
+    // A scripted Escape can't close a native dialog: only a real key press does.
+    await userEvent.click(body.getByRole('button', { name: 'Close' }))
     await expect(body.queryByRole('dialog')).toBeNull()
   },
 }
