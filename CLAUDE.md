@@ -209,11 +209,12 @@ Where this repo differs from the [handbook](https://qiheme.github.io/handbook/).
 | | A `verify` skill for proving a change at runtime | None. Use Storybook and a browser | Not done yet | #37 |
 | | `AGENTS.md` and Copilot's file point here | No `AGENTS.md`, and Copilot's file is a copy | Not done yet | #44 |
 | | Issue forms and Dependabot | Neither | Not done yet | #36, #49 |
-| | A modal is a `<dialog>`; themes declare `color-scheme`; no `@import` in the shipped CSS | Not met | Not done yet | #59, #60 |
+| | Themes declare `color-scheme`; no `@import` in the shipped CSS | Not met | Not done yet | #59 |
 
 ## 7. Environment gotchas
 
 - **jsdom does not lay anything out.** A unit test cannot see a media query, an overflow or a hidden sidebar. Check anything responsive in a real browser, at phone, tablet and desktop widths.
+- **jsdom has `<dialog>` but not `showModal()` or `close()`.** `src/test-setup.ts` stands in for them. Escape, focus containment and an inert page are the browser's own: check them in a real one.
 - **Class names in tests are not hashed** (`classNameStrategy: 'non-scoped'`), so `toHaveClass('layout')` works there. In an app the names are hashed.
 - **`check:version` compares with `origin/main`.** Run `git fetch origin main` first, or it compares with an old version.
 - **`^0.9.0` does not accept 0.10.0.** In 0.x, a caret range takes patches only, so each app has to choose every minor.
