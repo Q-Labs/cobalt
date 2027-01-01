@@ -1,11 +1,22 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { StrictMode, useState } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import Modal from './Modal'
+
+/**
+ * What the browser does on Escape or Android's back gesture: ask the top dialog, and close it unless the page says no.
+ * After one refusal it can ask with an event that can't be cancelled, so it closes regardless.
+ */
+const dismiss = (cancelable = true, dialog = Array.from(document.querySelectorAll('dialog')).pop()!) => {
+  if (fireEvent(dialog, createEvent('cancel', dialog, { cancelable, bubbles: false }))) {
+    dialog.close()
+    fireEvent(dialog, new Event('close'))
+  }
+}
 
 afterEach(() => {
   document.body.style.overflow = ''
@@ -18,10 +29,12 @@ describe('Modal', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('renders a modal dialog labelled by its title, in a portal on document.body', () => {
+  it('opens a native modal dialog labelled by its title, in a portal on document.body', () => {
     const { container } = render(<Modal open onClose={vi.fn()} title="Add to Holiday 2026" />)
     const dialog = screen.getByRole('dialog', { name: 'Add to Holiday 2026' })
-    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    expect(dialog.tagName).toBe('DIALOG')
+    expect(dialog).toHaveAttribute('open')
+    expect(dialog).toHaveAttribute('closedby', 'closerequest')
     expect(container).not.toContainElement(dialog)
     expect(document.body).toContainElement(dialog)
   })
@@ -73,27 +86,67 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Close dialog' })).toBeInTheDocument()
   })
 
-  it('closes on Escape but not on other keys', async () => {
+  it('asks to close on Escape or the back gesture, and leaves the closing to its owner', () => {
     const onClose = vi.fn()
     render(<Modal open onClose={onClose} title="T" />)
-    await userEvent.keyboard('a')
-    expect(onClose).not.toHaveBeenCalled()
-    await userEvent.keyboard('{Escape}')
+    dismiss()
     expect(onClose).toHaveBeenCalledOnce()
+    expect(screen.getByRole('dialog')).toHaveAttribute('open')
   })
 
-  it('closes when the scrim is clicked', () => {
+  it('reports a close the browser forced, and opens again if its owner keeps it open', () => {
+    const onClose = vi.fn()
+    render(<Modal open onClose={onClose} title="T"><input aria-label="Title" /></Modal>)
+    dismiss(false)
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(screen.getByRole('dialog')).toHaveAttribute('open')
+    expect(screen.getByRole('textbox')).toHaveFocus()
+  })
+
+  it('ignores a late close event from a dialog that is open again', () => {
     const onClose = vi.fn()
     render(<Modal open onClose={onClose} title="T" />)
-    fireEvent.mouseDown(document.querySelector('.scrim')!)
-    expect(onClose).toHaveBeenCalledOnce()
+    fireEvent(screen.getByRole('dialog'), new Event('close'))
+    expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('stays open on scrim click when closeOnScrim is false', () => {
+  it('ignores cancel and close events from its content, such as a dismissed file picker', () => {
     const onClose = vi.fn()
-    render(<Modal open onClose={onClose} title="T" closeOnScrim={false} />)
-    fireEvent.mouseDown(document.querySelector('.scrim')!)
+    render(<Modal open onClose={onClose} title="T"><input type="file" aria-label="Receipt" /></Modal>)
+    const file = screen.getByLabelText('Receipt')
+    fireEvent(file, new Event('cancel', { bubbles: true, cancelable: true }))
+    fireEvent(file, new Event('close', { bubbles: true }))
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  describe('scrim', () => {
+    // A press on ::backdrop reaches the dialog itself, at a point outside its box.
+    const press = (target: Element, clientX: number, clientY: number) => {
+      vi.spyOn(screen.getByRole('dialog'), 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 100, 200, 200))
+      fireEvent.mouseDown(target, { clientX, clientY })
+    }
+
+    it.each([[50, 150], [350, 150], [150, 50], [150, 350]])('closes on a press at %i, %i, outside the box', (x, y) => {
+      const onClose = vi.fn()
+      render(<Modal open onClose={onClose} title="T" />)
+      press(screen.getByRole('dialog'), x, y)
+      expect(onClose).toHaveBeenCalledOnce()
+    })
+
+    it('stays open on a press inside the box, or on content that sticks out of it', () => {
+      const onClose = vi.fn()
+      render(<Modal open onClose={onClose} title="T"><p>Body copy</p></Modal>)
+      press(screen.getByRole('dialog'), 150, 150)
+      press(screen.getByText('Body copy'), 50, 50)
+      expect(onClose).not.toHaveBeenCalled()
+    })
+
+    it('stays open when closeOnScrim is false', () => {
+      const onClose = vi.fn()
+      render(<Modal open onClose={onClose} title="T" closeOnScrim={false} />)
+      press(screen.getByRole('dialog'), 50, 50)
+      expect(onClose).not.toHaveBeenCalled()
+    })
   })
 
   it('moves focus to the first control in the content', () => {
@@ -108,47 +161,6 @@ describe('Modal', () => {
   it('falls back to the close button when the content has no controls', () => {
     render(<Modal open onClose={vi.fn()} title="T"><p>Just text</p></Modal>)
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
-  })
-
-  it('keeps Tab inside the dialog', async () => {
-    render(
-      <Modal open onClose={vi.fn()} title="T" footer={<><button>Cancel</button><button>Save</button></>}>
-        <input aria-label="Title" />
-      </Modal>,
-    )
-    const close = screen.getByRole('button', { name: 'Close' })
-    const save = screen.getByRole('button', { name: 'Save' })
-    const input = screen.getByRole('textbox')
-
-    save.focus()
-    await userEvent.tab()
-    expect(close).toHaveFocus()
-
-    await userEvent.tab({ shift: true })
-    expect(save).toHaveFocus()
-
-    input.focus()
-    await userEvent.tab()
-    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
-  })
-
-  it('leaves a Tab that content already handled alone', () => {
-    render(
-      <Modal open onClose={vi.fn()} title="T">
-        <textarea aria-label="Code" onKeyDown={(e) => e.key === 'Tab' && e.preventDefault()} />
-      </Modal>,
-    )
-    const code = screen.getByRole('textbox', { name: 'Code' })
-    expect(code).toHaveFocus()
-    fireEvent.keyDown(code, { key: 'Tab' })
-    expect(code).toHaveFocus()
-  })
-
-  it('ignores non-Tab keys inside the panel', () => {
-    render(<Modal open onClose={vi.fn()} title="T"><input aria-label="Title" /></Modal>)
-    const input = screen.getByRole('textbox')
-    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter' })
-    expect(input).toHaveFocus()
   })
 
   it('locks page scroll while open and restores it on close', () => {
@@ -173,7 +185,7 @@ describe('Modal', () => {
     const opener = screen.getByRole('button', { name: 'Add item' })
     await userEvent.click(opener)
     expect(screen.getByRole('dialog')).toBeInTheDocument()
-    await userEvent.keyboard('{Escape}')
+    dismiss()
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(opener).toHaveFocus()
   })
@@ -195,7 +207,7 @@ describe('Modal', () => {
     const opener = screen.getByRole('button', { name: 'Rename' })
     await userEvent.click(opener)
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
-    await userEvent.keyboard('{Escape}')
+    dismiss()
     expect(opener).toHaveFocus()
   })
 
@@ -219,7 +231,7 @@ describe('Modal', () => {
     const opener = screen.getByRole('button', { name: 'Open' })
     await userEvent.click(opener)
     expect(screen.getByRole('button', { name: 'Inside' })).toHaveFocus()
-    await userEvent.keyboard('{Escape}')
+    dismiss()
     expect(opener).toHaveFocus()
   })
 
@@ -251,34 +263,14 @@ describe('Modal', () => {
   it('follows a theme set on <html> while open, and stops watching once closed', async () => {
     const { rerender } = render(<Modal open onClose={vi.fn()} title="T" />)
     document.documentElement.setAttribute('data-theme', 'light')
-    // The portal root itself carries the theme; <html> matching closest() would prove nothing.
-    await waitFor(() => expect(screen.getByRole('dialog').parentElement).toHaveAttribute('data-theme', 'light'))
+    // The dialog itself carries the theme; <html> matching closest() would prove nothing.
+    await waitFor(() => expect(screen.getByRole('dialog')).toHaveAttribute('data-theme', 'light'))
     rerender(<Modal open={false} onClose={vi.fn()} title="T" />)
   })
 
   it('sets no theme on the portal when no ancestor has one', () => {
     render(<Modal open onClose={vi.fn()} title="T" />)
     expect(screen.getByRole('dialog').closest('[data-theme]')).toBeNull()
-  })
-
-  it('makes the rest of the page inert while open, and restores it on close', () => {
-    const { rerender } = render(
-      <>
-        <button>Behind</button>
-        <Modal open onClose={vi.fn()} title="T" />
-      </>,
-    )
-    const behind = screen.getByRole('button', { name: 'Behind', hidden: true })
-    expect(behind.closest('[inert]')).not.toBeNull()
-    expect(screen.getByRole('dialog').closest('[inert]')).toBeNull()
-
-    rerender(
-      <>
-        <button>Behind</button>
-        <Modal open={false} onClose={vi.fn()} title="T" />
-      </>,
-    )
-    expect(behind.closest('[inert]')).toBeNull()
   })
 
   it('restores page scroll only when the last modal closes, whichever closes first', () => {
@@ -370,251 +362,50 @@ describe('Modal', () => {
     expect(screen.getByRole('button', { name: 'Page' })).toHaveFocus()
   })
 
-  it('keeps the top dialog usable when two open in the same render', () => {
-    const { rerender } = render(
-      <>
-        <Modal open onClose={vi.fn()} title="Under" />
-        <Modal open onClose={vi.fn()} title="Top" />
-      </>,
-    )
-    const top = screen.getByRole('dialog', { name: 'Top' })
-    const under = screen.getByRole('dialog', { name: 'Under', hidden: true })
-    expect(top.closest('[inert]')).toBeNull()
-    expect(under.closest('[inert]')).not.toBeNull()
-
-    rerender(
-      <>
-        <Modal open onClose={vi.fn()} title="Under" />
-        <Modal open={false} onClose={vi.fn()} title="Top" />
-      </>,
-    )
-    expect(screen.getByRole('dialog', { name: 'Under' }).closest('[inert]')).toBeNull()
-  })
-
-  it('skips hidden controls when wrapping Tab and Shift+Tab', async () => {
+  it('starts on the first real Tab stop: not a roving option, a disabled control or an unchecked radio', () => {
     render(
       <Modal open onClose={vi.fn()} title="T">
-        <button>Visible</button>
-        <div style={{ display: 'none' }}>
-          <button>In a hidden box</button>
-        </div>
-        <button hidden>Hidden</button>
-      </Modal>,
-    )
-    screen.getByRole('button', { name: 'Visible' }).focus()
-    await userEvent.tab()
-    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
-    await userEvent.tab({ shift: true })
-    expect(screen.getByRole('button', { name: 'Visible' })).toHaveFocus()
-  })
-
-  it('leaves controls in a disabled fieldset out of initial focus and the Tab trap', async () => {
-    render(
-      <Modal open onClose={vi.fn()} title="T">
-        <fieldset disabled>
-          <input aria-label="Locked first" />
-        </fieldset>
-        <button>Enabled</button>
-        <fieldset disabled>
-          <button>Locked last</button>
-        </fieldset>
-      </Modal>,
-    )
-    const enabled = screen.getByRole('button', { name: 'Enabled' })
-    expect(enabled).toHaveFocus()
-    await userEvent.tab()
-    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
-    await userEvent.tab({ shift: true })
-    expect(enabled).toHaveFocus()
-  })
-
-  it('treats an editable region as a tab stop unless it opts out', async () => {
-    render(
-      <Modal open onClose={vi.fn()} title="T">
-        <div contentEditable suppressContentEditableWarning aria-label="Notes" />
-        <div contentEditable="false" suppressContentEditableWarning aria-label="Read only" />
-        <div contentEditable suppressContentEditableWarning tabIndex={-1} aria-label="Skipped" />
-      </Modal>,
-    )
-    const notes = screen.getByLabelText('Notes')
-    expect(notes).toHaveFocus()
-    fireEvent.keyDown(notes, { key: 'Tab' })
-    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Close' }), { key: 'Tab', shiftKey: true })
-    expect(notes).toHaveFocus()
-  })
-
-  it('treats native disclosure, media and frame controls as tab stops', () => {
-    render(
-      <Modal open onClose={vi.fn()} title="T">
-        <details>
-          <summary>More</summary>
-          <summary>Not the disclosure's control</summary>
-        </details>
-        <audio controls aria-label="Clip" />
-        <video controls aria-label="Film" />
-        <iframe title="Map" />
-        <video aria-label="No controls" />
-      </Modal>,
-    )
-    const more = screen.getByText('More')
-    expect(more).toHaveFocus()
-    // The frame is the last tab stop: Tab from it wraps to the close button, and back.
-    const close = screen.getByRole('button', { name: 'Close' })
-    close.focus()
-    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
-    expect(screen.getByTitle('Map')).toHaveFocus()
-    fireEvent.keyDown(screen.getByTitle('Map'), { key: 'Tab' })
-    expect(close).toHaveFocus()
-  })
-
-  it('leaves the content of a closed disclosure out of the Tab trap, but not its summary', () => {
-    render(
-      <Modal open onClose={vi.fn()} title="T">
-        <details>
-          <summary>Advanced</summary>
-          <button>Concealed</button>
-        </details>
-        <details open>
-          <summary>Shown</summary>
-          <button>Revealed</button>
-        </details>
-        <details>
-          <summary>Last</summary>
-          <div>
-            <button>Deeply concealed</button>
-          </div>
-        </details>
-      </Modal>,
-    )
-    expect(screen.getByText('Advanced')).toHaveFocus()
-    const close = screen.getByRole('button', { name: 'Close' })
-    close.focus()
-    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
-    expect(screen.getByText('Last')).toHaveFocus()
-  })
-
-  it('wraps Tab at the last real tab stop, skipping tabindex=-1 controls', async () => {
-    render(
-      <Modal open onClose={vi.fn()} title="T">
-        <button>First</button>
-        <button>Selected</button>
         <button tabIndex={-1}>Roving</button>
+        <button disabled>Disabled</button>
+        <input type="radio" name="priority" aria-label="Low" />
+        <input type="radio" name="priority" aria-label="High" defaultChecked />
       </Modal>,
     )
-    screen.getByRole('button', { name: 'Selected' }).focus()
-    await userEvent.tab()
-    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+    expect(screen.getByRole('radio', { name: 'High' })).toHaveFocus()
   })
 
-  describe('with a native radio group, which is one Tab stop', () => {
-    const renderRadios = (checked?: string) => {
-      render(
-        <Modal open onClose={vi.fn()} title="T">
-          <button>Before</button>
-          {['Low', 'Medium', 'High'].map((label) => (
-            <input key={label} type="radio" name="priority" aria-label={label} defaultChecked={label === checked} />
-          ))}
-        </Modal>,
-      )
-      return { close: screen.getByRole('button', { name: 'Close' }), radio: (name: string) => screen.getByRole('radio', { name }) }
-    }
-
-    it('wraps Tab from the checked radio, and Shift+Tab back to it', () => {
-      const { close, radio } = renderRadios('Low')
-      radio('Low').focus()
-      fireEvent.keyDown(radio('Low'), { key: 'Tab' })
-      expect(close).toHaveFocus()
-      fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
-      expect(radio('Low')).toHaveFocus()
-    })
-
-    it('wraps Tab from any radio when none is checked, and Shift+Tab back to the last', () => {
-      const { close, radio } = renderRadios()
-      radio('Low').focus()
-      fireEvent.keyDown(radio('Low'), { key: 'Tab' })
-      expect(close).toHaveFocus()
-      fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
-      expect(radio('High')).toHaveFocus()
-    })
-
-    it('starts on the checked radio when the group comes first', () => {
-      render(
-        <Modal open onClose={vi.fn()} title="T">
-          <input type="radio" name="priority" aria-label="Low" />
-          <input type="radio" name="priority" aria-label="High" defaultChecked />
-        </Modal>,
-      )
-      expect(screen.getByRole('radio', { name: 'High' })).toHaveFocus()
-    })
-
-    it('keeps radios with no name, another name or another form as their own Tab stops', () => {
-      render(
-        <Modal open onClose={vi.fn()} title="T">
-          <input type="radio" aria-label="Unnamed checked" defaultChecked />
-          <input type="radio" name="size" aria-label="Size" defaultChecked />
-          <form>
-            <input type="radio" name="priority" aria-label="In a form" defaultChecked />
-          </form>
-          <input type="radio" name="priority" aria-label="Outside the form" />
-          <input type="radio" aria-label="Unnamed" />
-        </Modal>,
-      )
-      const close = screen.getByRole('button', { name: 'Close' })
-      const outside = screen.getByRole('radio', { name: 'Outside the form' })
-      const unnamed = screen.getByRole('radio', { name: 'Unnamed' })
-      close.focus()
-      fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
-      expect(unnamed).toHaveFocus()
-      unnamed.remove()
-      close.focus()
-      fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
-      expect(outside).toHaveFocus()
-    })
-  })
-
-  it('leaves elements that were already inert alone on close', () => {
-    const outside = document.createElement('div')
-    outside.setAttribute('inert', '')
-    document.body.appendChild(outside)
-    const { unmount } = render(<Modal open onClose={vi.fn()} title="T" />)
-    unmount()
-    expect(outside).toHaveAttribute('inert')
-    outside.remove()
-  })
-
-  it('does not close on an Escape that content already handled', async () => {
-    const onClose = vi.fn()
+  it('starts on an editable region, unless it opts out of Tab', () => {
     render(
-      <Modal open onClose={onClose} title="T">
-        <input aria-label="Search" onKeyDown={(e) => e.key === 'Escape' && e.preventDefault()} />
+      <Modal open onClose={vi.fn()} title="T">
+        <div contentEditable suppressContentEditableWarning tabIndex={-1} aria-label="Skipped" />
+        <div contentEditable suppressContentEditableWarning aria-label="Notes" />
+        <button>After</button>
       </Modal>,
     )
-    await userEvent.keyboard('{Escape}')
-    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('Notes')).toHaveFocus()
   })
 
-  it('closes only the topmost modal on Escape', async () => {
-    const closeBottom = vi.fn()
-    const closeTop = vi.fn()
-    const { rerender } = render(
-      <>
-        <Modal open onClose={closeBottom} title="Edit item" />
-        <Modal open onClose={closeTop} title="Delete this item?" />
-      </>,
+  it('starts on the first radio of a group when none is checked', () => {
+    render(
+      <Modal open onClose={vi.fn()} title="T">
+        <input type="radio" name="priority" aria-label="Low" />
+        <input type="radio" name="priority" aria-label="High" />
+      </Modal>,
     )
-    await userEvent.keyboard('{Escape}')
-    expect(closeTop).toHaveBeenCalledOnce()
-    expect(closeBottom).not.toHaveBeenCalled()
+    expect(screen.getByRole('radio', { name: 'Low' })).toHaveFocus()
+  })
 
-    rerender(
-      <>
-        <Modal open onClose={closeBottom} title="Edit item" />
-        <Modal open={false} onClose={closeTop} title="Delete this item?" />
-      </>,
+  it('closes a dialog nested in its content alone', () => {
+    const closeOuter = vi.fn()
+    const closeInner = vi.fn()
+    render(
+      <Modal open onClose={closeOuter} title="Edit item">
+        <Modal open onClose={closeInner} title="Delete this item?" />
+      </Modal>,
     )
-    await userEvent.keyboard('{Escape}')
-    expect(closeBottom).toHaveBeenCalledOnce()
+    dismiss(true, screen.getByRole<HTMLDialogElement>('dialog', { name: 'Delete this item?' }))
+    expect(closeInner).toHaveBeenCalledOnce()
+    expect(closeOuter).not.toHaveBeenCalled()
   })
 
   it('uses the latest onClose without re-running its setup', async () => {
@@ -624,7 +415,7 @@ describe('Modal', () => {
     const input = screen.getByRole('textbox')
     rerender(<Modal open onClose={second} title="T"><input aria-label="Title" /></Modal>)
     expect(input).toHaveFocus()
-    await userEvent.keyboard('{Escape}')
+    dismiss()
     expect(first).not.toHaveBeenCalled()
     expect(second).toHaveBeenCalledOnce()
   })

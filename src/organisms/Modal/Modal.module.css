@@ -1,31 +1,14 @@
-.root {
+.panel {
+  --gutter: var(--space-8);
   position: fixed;
   inset: 0;
-  z-index: 100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-8);
-}
-
-.scrim {
-  position: absolute;
-  inset: 0;
-  background: color-mix(in srgb, var(--bg-base) 72%, transparent);
-}
-
-/* Light mode dims with dark ink rather than the light page colour. */
-[data-theme='light'] .scrim {
-  background: color-mix(in srgb, var(--text-primary) 45%, transparent);
-}
-
-.panel {
-  position: relative;
-  display: flex;
   flex-direction: column;
-  width: 100%;
+  width: calc(100% - 2 * var(--gutter));
+  height: fit-content;
   max-width: 600px;
-  max-height: 100%;
+  max-height: calc(100% - 2 * var(--gutter));
+  margin: auto;
+  padding: 0;
   overflow: auto;
   font-family: var(--font-body);
   color: var(--text-primary);
@@ -33,6 +16,20 @@
   border: 1px solid var(--border-default);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-xl);
+}
+
+/* Only while open: a `display` on a closed dialog would show it. */
+.panel[open] {
+  display: flex;
+}
+
+.panel::backdrop {
+  background: color-mix(in srgb, var(--bg-base) 72%, transparent);
+}
+
+/* Light mode dims with dark ink rather than the light page colour. */
+[data-theme='light'].panel::backdrop {
+  background: color-mix(in srgb, var(--text-primary) 45%, transparent);
 }
 
 .grabber {
@@ -114,10 +111,8 @@
 
 /* Sheet: docks to the bottom edge. `responsive` becomes a sheet under 720px. */
 .panel--sheet {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: auto 0 0;
+  width: 100%;
   max-width: none;
   max-height: 92%;
   max-height: 92dvh;
@@ -136,10 +131,8 @@
 
 @media (max-width: 719.98px) {
   .panel--responsive {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto 0 0;
+    width: 100%;
     max-width: none;
     max-height: 92%;
     max-height: 92dvh;
@@ -155,7 +148,7 @@
     padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   }
 
-  .root {
-    padding: var(--space-4);
+  .panel {
+    --gutter: var(--space-4);
   }
 }

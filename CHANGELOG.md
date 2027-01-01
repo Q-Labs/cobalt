@@ -1,5 +1,11 @@
 # @q-labs/cobalt
 
+## 0.10.0
+
+### Minor Changes
+
+- Breaking: Modal is now a native `<dialog>`, so Android's back gesture closes it in Chrome instead of leaving the page. Its props are the same, and `onClose` is still a request: the modal stays until `open` is false. Who is affected: the modal now covers everything on the page whatever its `z-index`, such as a toast drawn above it. A test that looks for `[role="dialog"]`, `aria-modal` or an `inert` page needs to look for the `dialog` element or role instead. Tests in jsdom need `showModal` and `close` stubbed on `HTMLDialogElement.prototype`, and can't close the modal with a scripted Escape.
+
 ## 0.9.0
 
 ### Minor Changes
